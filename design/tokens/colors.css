@@ -1,0 +1,53 @@
+/* Семейный Бюджет — colour tokens. Base scales + semantic aliases. Dark theme: [data-theme="dark"] on <html>. */
+:root{
+--sand-0:#FFFDF9;--sand-50:#FAF7F1;--sand-100:#F3EEE5;--sand-200:#E7E0D3;--sand-300:#D6CCBB;--sand-400:#B3A794;--sand-500:#7F7464;--sand-600:#655C4F;--sand-700:#4A4339;--sand-800:#302B25;--sand-900:#1E1B17;
+--teal-50:#E8F3F1;--teal-100:#CDE6E2;--teal-200:#9DCDC6;--teal-300:#66AFA6;--teal-400:#338F86;--teal-500:#13726B;--teal-600:#0E5F59;--teal-700:#0B4B47;--teal-800:#093835;--teal-900:#062624;
+--green-100:#DCEEDD;--green-500:#2E7D3E;--green-700:#1F5A2B;
+--amber-100:#F8EACB;--amber-500:#B5760B;--amber-700:#7E5206;
+--red-100:#F8DFD8;--red-500:#BF3B27;--red-700:#8C2716;
+--blue-100:#DEE7F2;--blue-500:#33649C;--blue-700:#224670;
+--violet-100:#EAE3F3;--violet-500:#6F51A0;--violet-700:#4E3775;
+/* category palette — muted, distinct hues for charts & category chips */
+--cat-1:#13726B;--cat-2:#C9733A;--cat-3:#3F72B5;--cat-4:#B8495B;--cat-5:#6E8B3D;--cat-6:#8A5CB5;--cat-7:#C79A1E;--cat-8:#3C9AA8;--cat-9:#A0644A;--cat-10:#5A6B85;--cat-11:#D0748F;--cat-12:#7C7A3A;
+/* surfaces */
+--bg-app:var(--sand-50);--surface-card:var(--sand-0);--surface-sunken:var(--sand-100);--surface-hover:var(--sand-100);--surface-press:var(--sand-200);--surface-inverse:var(--sand-900);--surface-overlay:rgba(30,27,23,.42);
+--border-subtle:var(--sand-200);--border-default:var(--sand-300);--border-strong:var(--sand-400);
+/* text */
+--text-primary:var(--sand-900);--text-secondary:var(--sand-600);--text-tertiary:var(--sand-500);--text-disabled:var(--sand-400);--text-inverse:var(--sand-50);--text-on-accent:#FFFFFF;
+/* accent */
+--accent:var(--teal-500);--accent-hover:var(--teal-600);--accent-press:var(--teal-700);--accent-soft:var(--teal-50);--accent-soft-hover:var(--teal-100);--accent-soft-text:var(--teal-700);
+/* money semantics: income green, expenses stay ink, red only for deficit/overdue */
+--money-income:var(--green-500);--money-expense:var(--text-primary);--money-deficit:var(--red-500);--money-forecast:var(--text-tertiary);
+/* payment statuses */
+--status-paid-fg:var(--green-700);--status-paid-bg:var(--green-100);
+--status-pending-fg:var(--amber-700);--status-pending-bg:var(--amber-100);
+--status-overdue-fg:var(--red-700);--status-overdue-bg:var(--red-100);
+--status-planned-fg:var(--blue-700);--status-planned-bg:var(--blue-100);
+--status-partial-fg:var(--teal-700);--status-partial-bg:var(--teal-100);
+--status-moved-fg:var(--violet-700);--status-moved-bg:var(--violet-100);
+--status-cancelled-fg:var(--sand-600);--status-cancelled-bg:var(--sand-100);
+--status-expected-fg:var(--sand-700);--status-expected-bg:var(--sand-100);
+--danger:var(--red-500);--danger-hover:var(--red-700);--danger-soft:var(--red-100);
+--warning:var(--amber-500);--warning-soft:var(--amber-100);
+--success:var(--green-500);--success-soft:var(--green-100);
+--info:var(--blue-500);--info-soft:var(--blue-100);
+--focus-ring-color:rgba(19,114,107,.35);
+}
+[data-theme="dark"]{
+--bg-app:#151311;--surface-card:#1F1C19;--surface-sunken:#191714;--surface-hover:#29251F;--surface-press:#332E27;--surface-inverse:var(--sand-100);--surface-overlay:rgba(0,0,0,.6);
+--border-subtle:#2E2A24;--border-default:#3D3730;--border-strong:#564E44;
+--text-primary:#F3EEE5;--text-secondary:#B9AF9F;--text-tertiary:#958B7B;--text-disabled:#5E564B;--text-inverse:var(--sand-900);--text-on-accent:#06201E;
+--accent:#5BB0A6;--accent-hover:#74BFB6;--accent-press:#8CCBC3;--accent-soft:#16312E;--accent-soft-hover:#1C3D39;--accent-soft-text:#8CCBC3;
+--money-income:#6BBF7A;--money-expense:var(--text-primary);--money-deficit:#EE7A66;--money-forecast:var(--text-tertiary);
+--status-paid-fg:#8ED19A;--status-paid-bg:#1C3221;
+--status-pending-fg:#E8B95C;--status-pending-bg:#3A2D12;
+--status-overdue-fg:#F29A88;--status-overdue-bg:#3D1E17;
+--status-planned-fg:#93B6E0;--status-planned-bg:#1C2A3C;
+--status-partial-fg:#8CCBC3;--status-partial-bg:#16312E;
+--status-moved-fg:#BFA7E3;--status-moved-bg:#2B2240;
+--status-cancelled-fg:#958B7B;--status-cancelled-bg:#26221D;
+--status-expected-fg:#C9C0B1;--status-expected-bg:#26221D;
+--danger:#EE7A66;--danger-hover:#F29A88;--danger-soft:#3D1E17;
+--warning:#E8B95C;--warning-soft:#3A2D12;--success:#6BBF7A;--success-soft:#1C3221;--info:#93B6E0;--info-soft:#1C2A3C;
+--focus-ring-color:rgba(91,176,166,.4);
+}

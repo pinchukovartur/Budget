@@ -1,0 +1,20 @@
+/* Typography — one family (Golos Text), tabular figures for all money. */
+:root{
+--font-sans:'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif;
+--font-mono:ui-monospace,Menlo,monospace;
+--fw-regular:400; /* @kind font */
+--fw-medium:500; /* @kind font */
+--fw-semibold:600; /* @kind font */
+--fw-bold:700; /* @kind font */
+
+--fs-display:44px;--lh-display:48px;
+--fs-h1:30px;--lh-h1:36px;
+--fs-h2:22px;--lh-h2:28px;
+--fs-h3:17px;--lh-h3:24px;
+--fs-body:15px;--lh-body:22px;
+--fs-small:13px;--lh-small:18px;
+--fs-caption:12px;--lh-caption:16px;
+--fs-amount-xl:44px;--fs-amount-lg:28px;--fs-amount-md:17px;--fs-amount-sm:15px;
+--ls-tight:-0.02em;--ls-display:-0.03em;--ls-caps:0.06em;
+--num-features:'tnum' 1,'lnum' 1; /* @kind font */
+}

@@ -1,0 +1,1178 @@
+{
+ "cats": [
+  {
+   "name": "Жильё",
+   "color": "#7E6BB8",
+   "limit": 1200
+  },
+  {
+   "name": "Продукты",
+   "color": "#4CAF6E",
+   "limit": 900
+  },
+  {
+   "name": "Кафе",
+   "color": "#E0644A",
+   "limit": 250
+  },
+  {
+   "name": "Транспорт",
+   "color": "#3F8FD6",
+   "limit": 200
+  },
+  {
+   "name": "Здоровье",
+   "color": "#2BB3A3",
+   "limit": 150
+  },
+  {
+   "name": "Подписки",
+   "color": "#C86B9A",
+   "limit": 50
+  },
+  {
+   "name": "Одежда",
+   "color": "#D9A33B",
+   "limit": 0
+  },
+  {
+   "name": "Дом и быт",
+   "color": "#6FA05A",
+   "limit": 0
+  },
+  {
+   "name": "Развлечения",
+   "color": "#9C6BD6",
+   "limit": 0
+  },
+  {
+   "name": "Прочее",
+   "color": "#8A93A5",
+   "limit": 200
+  }
+ ],
+ "txs": [
+  {
+   "id": "t6",
+   "date": "2026-09-01",
+   "title": "Евроопт",
+   "cat": "Продукты",
+   "amount": 31,
+   "type": "expense"
+  },
+  {
+   "id": "t8",
+   "date": "2026-09-01",
+   "title": "Санта",
+   "cat": "Продукты",
+   "amount": 30,
+   "type": "expense"
+  },
+  {
+   "id": "t22",
+   "date": "2026-09-02",
+   "title": "Бензин",
+   "cat": "Транспорт",
+   "amount": 32,
+   "type": "expense"
+  },
+  {
+   "id": "t20",
+   "date": "2026-09-03",
+   "title": "Пицца",
+   "cat": "Кафе",
+   "amount": 31,
+   "type": "expense"
+  },
+  {
+   "id": "t83",
+   "date": "2026-09-03",
+   "title": "Бассейн ребёнку",
+   "cat": "Здоровье",
+   "amount": 120,
+   "type": "expense",
+   "payment": "p6"
+  },
+  {
+   "id": "t98",
+   "date": "2026-09-03",
+   "title": "Аренда гаража",
+   "cat": "",
+   "amount": 150,
+   "type": "income",
+   "passive": "s_garage"
+  },
+  {
+   "id": "t4",
+   "date": "2026-09-04",
+   "title": "Санта",
+   "cat": "Продукты",
+   "amount": 23,
+   "type": "expense"
+  },
+  {
+   "id": "t14",
+   "date": "2026-09-05",
+   "title": "Гиппо",
+   "cat": "Продукты",
+   "amount": 66,
+   "type": "expense"
+  },
+  {
+   "id": "t78",
+   "date": "2026-09-05",
+   "title": "Аренда квартиры",
+   "cat": "Жильё",
+   "amount": 950,
+   "type": "expense",
+   "payment": "p1"
+  },
+  {
+   "id": "t94",
+   "date": "2026-09-05",
+   "title": "Зарплата",
+   "cat": "",
+   "amount": 2400,
+   "type": "income",
+   "passive": "s_sal"
+  },
+  {
+   "id": "t3",
+   "date": "2026-09-08",
+   "title": "Гиппо",
+   "cat": "Продукты",
+   "amount": 65,
+   "type": "expense"
+  },
+  {
+   "id": "t7",
+   "date": "2026-09-08",
+   "title": "Санта",
+   "cat": "Продукты",
+   "amount": 56,
+   "type": "expense"
+  },
+  {
+   "id": "t10",
+   "date": "2026-09-08",
+   "title": "Рынок",
+   "cat": "Продукты",
+   "amount": 55,
+   "type": "expense"
+  },
+  {
+   "id": "t11",
+   "date": "2026-09-09",
+   "title": "Евроопт",
+   "cat": "Продукты",
+   "amount": 66,
+   "type": "expense"
+  },
+  {
+   "id": "t96",
+   "date": "2026-09-10",
+   "title": "Резервный вклад · 10-го",
+   "cat": "",
+   "amount": 56,
+   "type": "income",
+   "passive": "s_dep"
+  },
+  {
+   "id": "t15",
+   "date": "2026-09-11",
+   "title": "Кофейня",
+   "cat": "Кафе",
+   "amount": 13,
+   "type": "expense"
+  },
+  {
+   "id": "t27",
+   "date": "2026-09-12",
+   "title": "Такси",
+   "cat": "Транспорт",
+   "amount": 29,
+   "type": "expense"
+  },
+  {
+   "id": "t80",
+   "date": "2026-09-12",
+   "title": "Интернет",
+   "cat": "Подписки",
+   "amount": 28,
+   "type": "expense",
+   "payment": "p3"
+  },
+  {
+   "id": "t16",
+   "date": "2026-09-13",
+   "title": "Кофейня",
+   "cat": "Кафе",
+   "amount": 30,
+   "type": "expense"
+  },
+  {
+   "id": "t25",
+   "date": "2026-09-13",
+   "title": "Такси",
+   "cat": "Транспорт",
+   "amount": 61,
+   "type": "expense"
+  },
+  {
+   "id": "t36",
+   "date": "2026-09-13",
+   "title": "Почта",
+   "cat": "Прочее",
+   "amount": 14,
+   "type": "expense"
+  },
+  {
+   "id": "t13",
+   "date": "2026-09-14",
+   "title": "Корона",
+   "cat": "Продукты",
+   "amount": 35,
+   "type": "expense"
+  },
+  {
+   "id": "t31",
+   "date": "2026-09-15",
+   "title": "Посуда",
+   "cat": "Дом и быт",
+   "amount": 27,
+   "type": "expense"
+  },
+  {
+   "id": "t79",
+   "date": "2026-09-15",
+   "title": "Коммунальные",
+   "cat": "Жильё",
+   "amount": 165,
+   "type": "expense",
+   "payment": "p2"
+  },
+  {
+   "id": "t19",
+   "date": "2026-09-18",
+   "title": "Кофейня",
+   "cat": "Кафе",
+   "amount": 32,
+   "type": "expense"
+  },
+  {
+   "id": "t33",
+   "date": "2026-09-18",
+   "title": "Кино",
+   "cat": "Развлечения",
+   "amount": 56,
+   "type": "expense"
+  },
+  {
+   "id": "t82",
+   "date": "2026-09-18",
+   "title": "Страховка авто",
+   "cat": "Транспорт",
+   "amount": 60,
+   "type": "expense",
+   "payment": "p5"
+  },
+  {
+   "id": "t5",
+   "date": "2026-09-19",
+   "title": "Рынок",
+   "cat": "Продукты",
+   "amount": 20,
+   "type": "expense"
+  },
+  {
+   "id": "t21",
+   "date": "2026-09-19",
+   "title": "Метро",
+   "cat": "Транспорт",
+   "amount": 11,
+   "type": "expense"
+  },
+  {
+   "id": "t29",
+   "date": "2026-09-20",
+   "title": "Аптека",
+   "cat": "Здоровье",
+   "amount": 80,
+   "type": "expense"
+  },
+  {
+   "id": "t81",
+   "date": "2026-09-20",
+   "title": "Мобильная связь",
+   "cat": "Подписки",
+   "amount": 25,
+   "type": "expense",
+   "payment": "p4"
+  },
+  {
+   "id": "t95",
+   "date": "2026-09-20",
+   "title": "Аванс",
+   "cat": "",
+   "amount": 1600,
+   "type": "income",
+   "passive": "s_adv"
+  },
+  {
+   "id": "t1",
+   "date": "2026-09-21",
+   "title": "Евроопт",
+   "cat": "Продукты",
+   "amount": 19,
+   "type": "expense"
+  },
+  {
+   "id": "t26",
+   "date": "2026-09-21",
+   "title": "Такси",
+   "cat": "Транспорт",
+   "amount": 23,
+   "type": "expense"
+  },
+  {
+   "id": "t28",
+   "date": "2026-09-22",
+   "title": "Стоматолог",
+   "cat": "Здоровье",
+   "amount": 21,
+   "type": "expense"
+  },
+  {
+   "id": "t9",
+   "date": "2026-09-23",
+   "title": "Санта",
+   "cat": "Продукты",
+   "amount": 44,
+   "type": "expense"
+  },
+  {
+   "id": "t2",
+   "date": "2026-09-24",
+   "title": "Корона",
+   "cat": "Продукты",
+   "amount": 33,
+   "type": "expense"
+  },
+  {
+   "id": "t30",
+   "date": "2026-09-24",
+   "title": "Куртка",
+   "cat": "Одежда",
+   "amount": 81,
+   "type": "expense"
+  },
+  {
+   "id": "t23",
+   "date": "2026-09-25",
+   "title": "Такси",
+   "cat": "Транспорт",
+   "amount": 13,
+   "type": "expense"
+  },
+  {
+   "id": "t84",
+   "date": "2026-09-25",
+   "title": "Подписка на музыку",
+   "cat": "Подписки",
+   "amount": 12,
+   "type": "expense",
+   "payment": "p7"
+  },
+  {
+   "id": "t97",
+   "date": "2026-09-25",
+   "title": "Резервный вклад · 25-го",
+   "cat": "",
+   "amount": 57,
+   "type": "income",
+   "passive": "s_dep"
+  },
+  {
+   "id": "t12",
+   "date": "2026-09-26",
+   "title": "Гиппо",
+   "cat": "Продукты",
+   "amount": 62,
+   "type": "expense"
+  },
+  {
+   "id": "t18",
+   "date": "2026-09-26",
+   "title": "Кофейня",
+   "cat": "Кафе",
+   "amount": 37,
+   "type": "expense"
+  },
+  {
+   "id": "t34",
+   "date": "2026-09-27",
+   "title": "Кино",
+   "cat": "Развлечения",
+   "amount": 44,
+   "type": "expense"
+  },
+  {
+   "id": "t35",
+   "date": "2026-09-27",
+   "title": "Подарок",
+   "cat": "Прочее",
+   "amount": 30,
+   "type": "expense"
+  },
+  {
+   "id": "t17",
+   "date": "2026-09-28",
+   "title": "Пицца",
+   "cat": "Кафе",
+   "amount": 24,
+   "type": "expense"
+  },
+  {
+   "id": "t24",
+   "date": "2026-09-28",
+   "title": "Метро",
+   "cat": "Транспорт",
+   "amount": 15,
+   "type": "expense"
+  },
+  {
+   "id": "t99",
+   "date": "2026-09-28",
+   "title": "Кешбэк",
+   "cat": "",
+   "amount": 40,
+   "type": "income",
+   "passive": "s_cash"
+  },
+  {
+   "id": "t32",
+   "date": "2026-09-30",
+   "title": "Лампочки",
+   "cat": "Дом и быт",
+   "amount": 54,
+   "type": "expense"
+  },
+  {
+   "id": "t50",
+   "date": "2026-10-03",
+   "title": "Рынок",
+   "cat": "Продукты",
+   "amount": 42,
+   "type": "expense"
+  },
+  {
+   "id": "t67",
+   "date": "2026-10-03",
+   "title": "Лампочки",
+   "cat": "Дом и быт",
+   "amount": 41,
+   "type": "expense"
+  },
+  {
+   "id": "t90",
+   "date": "2026-10-03",
+   "title": "Бассейн ребёнку",
+   "cat": "Здоровье",
+   "amount": 120,
+   "type": "expense",
+   "payment": "p6"
+  },
+  {
+   "id": "t104",
+   "date": "2026-10-03",
+   "title": "Аренда гаража",
+   "cat": "",
+   "amount": 150,
+   "type": "income",
+   "passive": "s_garage"
+  },
+  {
+   "id": "t48",
+   "date": "2026-10-04",
+   "title": "Гиппо",
+   "cat": "Продукты",
+   "amount": 58,
+   "type": "expense"
+  },
+  {
+   "id": "t54",
+   "date": "2026-10-04",
+   "title": "Пицца",
+   "cat": "Кафе",
+   "amount": 35,
+   "type": "expense"
+  },
+  {
+   "id": "t85",
+   "date": "2026-10-05",
+   "title": "Аренда квартиры",
+   "cat": "Жильё",
+   "amount": 950,
+   "type": "expense",
+   "payment": "p1"
+  },
+  {
+   "id": "t100",
+   "date": "2026-10-05",
+   "title": "Зарплата",
+   "cat": "",
+   "amount": 2580,
+   "type": "income",
+   "passive": "s_sal"
+  },
+  {
+   "id": "t49",
+   "date": "2026-10-06",
+   "title": "Рынок",
+   "cat": "Продукты",
+   "amount": 56,
+   "type": "expense"
+  },
+  {
+   "id": "t55",
+   "date": "2026-10-06",
+   "title": "Суши",
+   "cat": "Кафе",
+   "amount": 8,
+   "type": "expense"
+  },
+  {
+   "id": "t37",
+   "date": "2026-10-07",
+   "title": "Санта",
+   "cat": "Продукты",
+   "amount": 74,
+   "type": "expense"
+  },
+  {
+   "id": "t65",
+   "date": "2026-10-08",
+   "title": "Аптека",
+   "cat": "Здоровье",
+   "amount": 42,
+   "type": "expense"
+  },
+  {
+   "id": "t41",
+   "date": "2026-10-09",
+   "title": "Гиппо",
+   "cat": "Продукты",
+   "amount": 33,
+   "type": "expense"
+  },
+  {
+   "id": "t43",
+   "date": "2026-10-09",
+   "title": "Санта",
+   "cat": "Продукты",
+   "amount": 45,
+   "type": "expense"
+  },
+  {
+   "id": "t52",
+   "date": "2026-10-09",
+   "title": "Кофейня",
+   "cat": "Кафе",
+   "amount": 15,
+   "type": "expense"
+  },
+  {
+   "id": "t71",
+   "date": "2026-10-09",
+   "title": "Ремонт обуви",
+   "cat": "Прочее",
+   "amount": 48,
+   "type": "expense"
+  },
+  {
+   "id": "t102",
+   "date": "2026-10-10",
+   "title": "Резервный вклад · 10-го",
+   "cat": "",
+   "amount": 56,
+   "type": "income",
+   "passive": "s_dep"
+  },
+  {
+   "id": "t45",
+   "date": "2026-10-12",
+   "title": "Гиппо",
+   "cat": "Продукты",
+   "amount": 26,
+   "type": "expense"
+  },
+  {
+   "id": "t61",
+   "date": "2026-10-12",
+   "title": "Метро",
+   "cat": "Транспорт",
+   "amount": 70,
+   "type": "expense"
+  },
+  {
+   "id": "t87",
+   "date": "2026-10-12",
+   "title": "Интернет",
+   "cat": "Подписки",
+   "amount": 28,
+   "type": "expense",
+   "payment": "p3"
+  },
+  {
+   "id": "t72",
+   "date": "2026-10-14",
+   "title": "Подарок",
+   "cat": "Прочее",
+   "amount": 44,
+   "type": "expense"
+  },
+  {
+   "id": "t108",
+   "date": "2026-10-14",
+   "title": "Подработка",
+   "cat": "",
+   "amount": 350,
+   "type": "income"
+  },
+  {
+   "id": "t86",
+   "date": "2026-10-15",
+   "title": "Коммунальные",
+   "cat": "Жильё",
+   "amount": 177,
+   "type": "expense",
+   "payment": "p2"
+  },
+  {
+   "id": "t63",
+   "date": "2026-10-16",
+   "title": "Метро",
+   "cat": "Транспорт",
+   "amount": 17,
+   "type": "expense"
+  },
+  {
+   "id": "t46",
+   "date": "2026-10-17",
+   "title": "Рынок",
+   "cat": "Продукты",
+   "amount": 23,
+   "type": "expense"
+  },
+  {
+   "id": "t69",
+   "date": "2026-10-18",
+   "title": "Кино",
+   "cat": "Развлечения",
+   "amount": 31,
+   "type": "expense"
+  },
+  {
+   "id": "t89",
+   "date": "2026-10-18",
+   "title": "Страховка авто",
+   "cat": "Транспорт",
+   "amount": 60,
+   "type": "expense",
+   "payment": "p5"
+  },
+  {
+   "id": "t51",
+   "date": "2026-10-20",
+   "title": "Суши",
+   "cat": "Кафе",
+   "amount": 41,
+   "type": "expense"
+  },
+  {
+   "id": "t60",
+   "date": "2026-10-20",
+   "title": "Метро",
+   "cat": "Транспорт",
+   "amount": 22,
+   "type": "expense"
+  },
+  {
+   "id": "t88",
+   "date": "2026-10-20",
+   "title": "Мобильная связь",
+   "cat": "Подписки",
+   "amount": 25,
+   "type": "expense",
+   "payment": "p4"
+  },
+  {
+   "id": "t101",
+   "date": "2026-10-20",
+   "title": "Аванс",
+   "cat": "",
+   "amount": 1600,
+   "type": "income",
+   "passive": "s_adv"
+  },
+  {
+   "id": "t39",
+   "date": "2026-10-21",
+   "title": "Рынок",
+   "cat": "Продукты",
+   "amount": 43,
+   "type": "expense"
+  },
+  {
+   "id": "t53",
+   "date": "2026-10-22",
+   "title": "Пицца",
+   "cat": "Кафе",
+   "amount": 29,
+   "type": "expense"
+  },
+  {
+   "id": "t70",
+   "date": "2026-10-22",
+   "title": "Боулинг",
+   "cat": "Развлечения",
+   "amount": 36,
+   "type": "expense"
+  },
+  {
+   "id": "t38",
+   "date": "2026-10-23",
+   "title": "Корона",
+   "cat": "Продукты",
+   "amount": 31,
+   "type": "expense"
+  },
+  {
+   "id": "t42",
+   "date": "2026-10-24",
+   "title": "Санта",
+   "cat": "Продукты",
+   "amount": 52,
+   "type": "expense"
+  },
+  {
+   "id": "t56",
+   "date": "2026-10-24",
+   "title": "Пицца",
+   "cat": "Кафе",
+   "amount": 40,
+   "type": "expense"
+  },
+  {
+   "id": "t47",
+   "date": "2026-10-25",
+   "title": "Евроопт",
+   "cat": "Продукты",
+   "amount": 73,
+   "type": "expense"
+  },
+  {
+   "id": "t57",
+   "date": "2026-10-25",
+   "title": "Метро",
+   "cat": "Транспорт",
+   "amount": 67,
+   "type": "expense"
+  },
+  {
+   "id": "t91",
+   "date": "2026-10-25",
+   "title": "Подписка на музыку",
+   "cat": "Подписки",
+   "amount": 12,
+   "type": "expense",
+   "payment": "p7"
+  },
+  {
+   "id": "t103",
+   "date": "2026-10-25",
+   "title": "Резервный вклад · 25-го",
+   "cat": "",
+   "amount": 57,
+   "type": "income",
+   "passive": "s_dep"
+  },
+  {
+   "id": "t59",
+   "date": "2026-10-27",
+   "title": "Бензин",
+   "cat": "Транспорт",
+   "amount": 67,
+   "type": "expense"
+  },
+  {
+   "id": "t68",
+   "date": "2026-10-27",
+   "title": "Хозтовары",
+   "cat": "Дом и быт",
+   "amount": 58,
+   "type": "expense"
+  },
+  {
+   "id": "t105",
+   "date": "2026-10-28",
+   "title": "Кешбэк",
+   "cat": "",
+   "amount": 40,
+   "type": "income",
+   "passive": "s_cash"
+  },
+  {
+   "id": "t40",
+   "date": "2026-10-29",
+   "title": "Рынок",
+   "cat": "Продукты",
+   "amount": 27,
+   "type": "expense"
+  },
+  {
+   "id": "t44",
+   "date": "2026-10-29",
+   "title": "Санта",
+   "cat": "Продукты",
+   "amount": 43,
+   "type": "expense"
+  },
+  {
+   "id": "t66",
+   "date": "2026-10-29",
+   "title": "Футболки",
+   "cat": "Одежда",
+   "amount": 60,
+   "type": "expense"
+  },
+  {
+   "id": "t58",
+   "date": "2026-10-30",
+   "title": "Метро",
+   "cat": "Транспорт",
+   "amount": 41,
+   "type": "expense"
+  },
+  {
+   "id": "t62",
+   "date": "2026-10-30",
+   "title": "Метро",
+   "cat": "Транспорт",
+   "amount": 44,
+   "type": "expense"
+  },
+  {
+   "id": "t64",
+   "date": "2026-10-30",
+   "title": "Стоматолог",
+   "cat": "Здоровье",
+   "amount": 51,
+   "type": "expense"
+  },
+  {
+   "id": "t77",
+   "date": "2026-11-02",
+   "title": "Метро",
+   "cat": "Транспорт",
+   "amount": 11,
+   "type": "expense"
+  },
+  {
+   "id": "t109",
+   "date": "2026-11-02",
+   "title": "Продал велосипед",
+   "cat": "",
+   "amount": 220,
+   "type": "income"
+  },
+  {
+   "id": "t74",
+   "date": "2026-11-03",
+   "title": "Рынок",
+   "cat": "Продукты",
+   "amount": 60,
+   "type": "expense"
+  },
+  {
+   "id": "t93",
+   "date": "2026-11-03",
+   "title": "Бассейн ребёнку",
+   "cat": "Здоровье",
+   "amount": 120,
+   "type": "expense",
+   "payment": "p6"
+  },
+  {
+   "id": "t107",
+   "date": "2026-11-03",
+   "title": "Аренда гаража",
+   "cat": "",
+   "amount": 150,
+   "type": "income",
+   "passive": "s_garage"
+  },
+  {
+   "id": "t76",
+   "date": "2026-11-05",
+   "title": "Суши",
+   "cat": "Кафе",
+   "amount": 15,
+   "type": "expense"
+  },
+  {
+   "id": "t92",
+   "date": "2026-11-05",
+   "title": "Аренда квартиры",
+   "cat": "Жильё",
+   "amount": 950,
+   "type": "expense",
+   "payment": "p1"
+  },
+  {
+   "id": "t106",
+   "date": "2026-11-05",
+   "title": "Зарплата",
+   "cat": "",
+   "amount": 2400,
+   "type": "income",
+   "passive": "s_sal"
+  },
+  {
+   "id": "t73",
+   "date": "2026-11-06",
+   "title": "Гиппо",
+   "cat": "Продукты",
+   "amount": 63,
+   "type": "expense"
+  },
+  {
+   "id": "t75",
+   "date": "2026-11-06",
+   "title": "Корона",
+   "cat": "Продукты",
+   "amount": 46,
+   "type": "expense"
+  }
+ ],
+ "articles": [
+  {
+   "id": "a1",
+   "name": "Дом",
+   "icon": "house",
+   "color": 4279464555,
+   "limit": 1100,
+   "archived": false
+  },
+  {
+   "id": "a2",
+   "name": "ЖКХ",
+   "icon": "plug-zap",
+   "color": 4291271198,
+   "limit": 260,
+   "archived": false
+  },
+  {
+   "id": "a3",
+   "name": "Автомобиль",
+   "icon": "car",
+   "color": 4284115845,
+   "limit": 150,
+   "archived": false
+  },
+  {
+   "id": "a4",
+   "name": "Дети",
+   "icon": "baby",
+   "color": 4282348213,
+   "limit": 200,
+   "archived": false
+  }
+ ],
+ "payments": [
+  {
+   "id": "p1",
+   "title": "Аренда квартиры",
+   "cat": "Жильё",
+   "amount": 950,
+   "due": 5,
+   "article": "a1",
+   "start": "2026-09"
+  },
+  {
+   "id": "p2",
+   "title": "Коммунальные",
+   "cat": "Жильё",
+   "amount": 165,
+   "due": 15,
+   "article": "a2",
+   "start": "2026-09"
+  },
+  {
+   "id": "p3",
+   "title": "Интернет",
+   "cat": "Подписки",
+   "amount": 28,
+   "due": 12,
+   "article": "a2",
+   "fundedBy": "s_cash",
+   "start": "2026-09"
+  },
+  {
+   "id": "p4",
+   "title": "Мобильная связь",
+   "cat": "Подписки",
+   "amount": 25,
+   "due": 20,
+   "article": "a2",
+   "fundedBy": "s_dep",
+   "start": "2026-09"
+  },
+  {
+   "id": "p5",
+   "title": "Страховка авто",
+   "cat": "Транспорт",
+   "amount": 60,
+   "due": 18,
+   "article": "a3",
+   "start": "2026-09"
+  },
+  {
+   "id": "p6",
+   "title": "Бассейн ребёнку",
+   "cat": "Здоровье",
+   "amount": 120,
+   "due": 3,
+   "article": "a4",
+   "fundedBy": "s_garage",
+   "start": "2026-09"
+  },
+  {
+   "id": "p7",
+   "title": "Подписка на музыку",
+   "cat": "Подписки",
+   "amount": 12,
+   "due": 25,
+   "article": "a2",
+   "fundedBy": "s_cash",
+   "start": "2026-09"
+  }
+ ],
+ "passive": [
+  {
+   "id": "s_sal",
+   "type": "salary",
+   "title": "Зарплата",
+   "bank": "",
+   "capital": 0,
+   "rate": 0,
+   "amount": 2400,
+   "currency": "₽",
+   "fx": 1,
+   "days": [
+    5
+   ],
+   "capitalize": false,
+   "expect": true,
+   "start": "2026-09",
+   "paidThrough": "2026-11-06"
+  },
+  {
+   "id": "s_adv",
+   "type": "salary",
+   "title": "Аванс",
+   "bank": "",
+   "capital": 0,
+   "rate": 0,
+   "amount": 1600,
+   "currency": "₽",
+   "fx": 1,
+   "days": [
+    20
+   ],
+   "capitalize": false,
+   "expect": true,
+   "start": "2026-09",
+   "paidThrough": "2026-11-06"
+  },
+  {
+   "id": "s_dep",
+   "type": "deposit",
+   "title": "Резервный вклад",
+   "bank": "Приорбанк",
+   "capital": 15000,
+   "rate": 9,
+   "amount": 112.5,
+   "currency": "₽",
+   "fx": 1,
+   "days": [
+    10,
+    25
+   ],
+   "capitalize": false,
+   "expect": true,
+   "start": "2026-09",
+   "paidThrough": "2026-11-06"
+  },
+  {
+   "id": "s_cap",
+   "type": "deposit",
+   "title": "Накопительный вклад",
+   "bank": "Беларусбанк",
+   "capital": 500,
+   "rate": 4,
+   "amount": 0,
+   "currency": "USD",
+   "fx": 3.25,
+   "days": [
+    1
+   ],
+   "capitalize": true,
+   "expect": true,
+   "open": "2026-05-15",
+   "close": "2027-05-15",
+   "start": "2026-05",
+   "paidThrough": "2026-11-06"
+  },
+  {
+   "id": "s_garage",
+   "type": "rent",
+   "title": "Аренда гаража",
+   "bank": "",
+   "capital": 0,
+   "rate": 0,
+   "amount": 150,
+   "currency": "₽",
+   "fx": 1,
+   "days": [
+    3
+   ],
+   "capitalize": false,
+   "expect": true,
+   "start": "2026-09",
+   "paidThrough": "2026-11-06"
+  },
+  {
+   "id": "s_cash",
+   "type": "other",
+   "title": "Кешбэк",
+   "bank": "",
+   "capital": 0,
+   "rate": 0,
+   "amount": 40,
+   "currency": "₽",
+   "fx": 1,
+   "days": [
+    28
+   ],
+   "capitalize": false,
+   "expect": true,
+   "start": "2026-09",
+   "paidThrough": "2026-11-06"
+  }
+ ],
+ "plan": 4000,
+ "reminder": false,
+ "currency": "BYN",
+ "theme": "dark"
+}

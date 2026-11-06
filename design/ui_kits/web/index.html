@@ -1,0 +1,94 @@
+<!-- @dsCard group="Web app" viewport="1280x860" name="Web app — click-through" subtitle="Dashboard, everyday, monthly, planned, utilities, deposits, analytics" -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Семейный Бюджет — веб-приложение</title>
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script src="data.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="Shell.jsx"></script>
+<script type="text/babel" src="Dashboard.jsx"></script>
+<script type="text/babel" src="Daily.jsx"></script>
+<script type="text/babel" src="Payments.jsx"></script>
+<script type="text/babel" src="Deposits.jsx"></script>
+<script type="text/babel" src="Analytics.jsx"></script>
+<script type="text/babel">
+const K = window.DesignSystem_429cd3;
+const TITLES = { home: "Главная", income: "Доходы", monthly: "Ежемесячные расходы", planned: "Запланированные расходы", daily: "Повседневные расходы", utilities: "Коммунальные платежи", deposits: "Активы и депозиты", stats: "Статистика", settings: "Настройки" };
+
+function Income({ data }) {
+  return (
+    <K.Card padding={0} style={{ overflow: "hidden" }}>
+      <K.DayHeader label="Получено" total={data.incomes.filter(i => i.received).reduce((a, i) => a + i.amount, 0)} />
+      {data.incomes.filter(i => i.received).map(i => <K.TransactionRow key={i.id} income title={i.title} article={i.date} time={i.regular ? "регулярный" : "разовый"} amount={i.amount} original={i.original} />)}
+      <K.DayHeader label="Ожидается" total={data.incomes.filter(i => !i.received).reduce((a, i) => a + i.amount, 0)} />
+      {data.incomes.filter(i => !i.received).map(i => (
+        <div key={i.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 16px" }}>
+          <K.CategoryIcon category="Доход" icon="clock" color="var(--text-tertiary)" size={40} />
+          <div style={{ flex: 1 }}><div style={{ fontWeight: 500 }}>{i.title}</div><div style={{ fontSize: 13, color: "var(--text-tertiary)" }}>ожидается {i.date}</div></div>
+          <K.Amount value={i.amount} tone="forecast" size="sm" approx />
+          <K.Button size="sm" variant="soft" icon="check">Подтвердить</K.Button>
+        </div>
+      ))}
+    </K.Card>
+  );
+}
+
+function App() {
+  const [screen, setScreen] = React.useState(localStorage.getItem("sb-screen") || "home");
+  const [data, setData] = React.useState(window.BUDGET_DATA);
+  const [period, setPeriod] = React.useState({ year: 2026, month: 2 });
+  const [dark, setDark] = React.useState(false);
+  const [pay, setPay] = React.useState(null);
+  const [del, setDel] = React.useState(null);
+  const [toast, setToast] = React.useState(null);
+  const [w, setW] = React.useState(window.innerWidth);
+  React.useEffect(() => { const f = () => setW(window.innerWidth); addEventListener("resize", f); return () => removeEventListener("resize", f); }, []);
+  React.useEffect(() => { document.documentElement.dataset.theme = dark ? "dark" : "light"; }, [dark]);
+  React.useEffect(() => { localStorage.setItem("sb-screen", screen); }, [screen]);
+  const sum = window.computeBudget(data);
+  const flash = (t) => { setToast(t); clearTimeout(window.__t); window.__t = setTimeout(() => setToast(null), 3500); };
+  const addExpense = (e) => { setData(d => ({ ...d, daily: [e, ...d.daily] })); flash({ msg: "Расход " + K.FormatMoney(e.amount) + " BYN добавлен", undo: () => setData(d => ({ ...d, daily: d.daily.filter(x => x.id !== e.id) })) }); };
+  const confirmPay = (v) => {
+    const it = pay.item, key = pay.kind === "planned" ? "planned" : pay.kind === "utilities" ? "utilities" : (data.utilities.find(u => u.id === it.id) ? "utilities" : "monthly");
+    setData(d => ({ ...d, [key]: d[key].map(x => x.id !== it.id ? x : key === "planned" ? { ...x, paid: Math.min(x.amount, x.paid + v), status: x.paid + v >= x.amount ? "paid" : "partial" } : { ...x, status: "paid", amount: v || x.amount }) }));
+    setPay(null); flash({ msg: "«" + it.title + "» оплачено: " + K.FormatMoney(v) + " BYN" });
+  };
+  const movePlanned = () => { const it = pay.item; setData(d => ({ ...d, planned: d.planned.map(x => x.id === it.id ? { ...x, status: "moved", date: "апрель" } : x) })); setPay(null); flash({ msg: "«" + it.title + "» перенесено на апрель" }); };
+  const counts = { monthly: data.monthly.filter(m => m.status !== "paid").length, monthlyOverdue: sum.overdue, planned: data.planned.filter(p => p.status === "planned" || p.status === "partial").length };
+  let body;
+  if (screen === "home") body = <Dashboard data={data} sum={sum} onNav={setScreen} onPay={(m) => setPay({ item: m })} />;
+  else if (screen === "daily") body = <Daily data={data} onAdd={addExpense} onDelete={setDel} />;
+  else if (screen === "monthly" || screen === "planned" || screen === "utilities") body = <Payments key={screen} kind={screen} data={data} onPay={(m, kind) => m.status !== "paid" && m.status !== "moved" && setPay({ item: m, kind })} />;
+  else if (screen === "deposits") body = <Deposits data={data} />;
+  else if (screen === "stats") body = <Analytics data={data} sum={sum} />;
+  else if (screen === "income") body = <Income data={data} />;
+  else body = <K.Card><K.EmptyState icon="settings" title="Экран не входит в UI-кит" text="Настройки (валюты, категории, статьи, резервное копирование) ещё не спроектированы." /></K.Card>;
+  return (
+    <div style={{ display: "flex", minHeight: "100vh", background: "var(--bg-app)", color: "var(--text-primary)" }}>
+      <Sidebar screen={screen} onNav={setScreen} counts={counts} collapsed={w < 960} dark={dark} onTheme={() => setDark(!dark)} />
+      <main style={{ flex: 1, minWidth: 0, padding: w < 700 ? 16 : 32 }}>
+        <div style={{ maxWidth: "var(--content-max)", margin: "0 auto" }}>
+          <PageHeader title={TITLES[screen]} period={period} onPeriod={setPeriod} onAdd={screen !== "daily" ? () => setScreen("daily") : null} />
+          {body}
+        </div>
+      </main>
+      {pay && <PayDialog item={pay.item} onClose={() => setPay(null)} onConfirm={confirmPay} onMove={movePlanned} />}
+      {del && <K.Dialog title={"Удалить «" + del.title + "»?"} description={K.FormatMoney(del.amount) + " BYN, " + del.day + " марта. Дневной лимит пересчитается."} onClose={() => setDel(null)}
+        actions={<><K.Button variant="secondary" onClick={() => setDel(null)}>Отмена</K.Button><K.Button variant="danger" icon="trash-2" onClick={() => { setData(d => ({ ...d, daily: d.daily.filter(x => x.id !== del.id) })); setDel(null); flash({ msg: "Расход удалён" }); }}>Удалить</K.Button></>} />}
+      {toast && <div style={{ position: "fixed", bottom: 24, left: "50%", transform: "translateX(-50%)", zIndex: 200 }}><K.Toast message={toast.msg} actionLabel={toast.undo ? "Отменить" : null} onAction={() => { toast.undo && toast.undo(); setToast(null); }} /></div>}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

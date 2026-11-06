@@ -1,0 +1,19 @@
+<!-- @dsCard group="Components" viewport="700x330" name="Forms" subtitle="Input, MoneyInput, Select, Checkbox, Switch, SegmentedControl" -->
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{padding:20px;background:var(--surface-card)}.l{font-size:11px;color:var(--text-tertiary);margin-bottom:8px;letter-spacing:.04em;text-transform:uppercase;font-weight:600}</style></head><body><div id="root"></div>
+<script type="text/babel">
+const DS = window.DesignSystem_429cd3;
+const { Input, MoneyInput, Select, Checkbox, Switch, SegmentedControl } = DS;
+function Demo(){
+const [v,setV]=React.useState('500');const [cur,setCur]=React.useState('USD');const [t,setT]=React.useState('exp');const [c,setC]=React.useState(true);const [s,setS]=React.useState(true);
+return (<div style={{display:'grid',gridTemplateColumns:'1.2fr 1fr',gap:20}}>
+<div style={{display:'flex',flexDirection:'column',gap:14}}><SegmentedControl fullWidth value={t} onChange={setT} options={[{value:'exp',label:'Расход'},{value:'inc',label:'Доход'}]} /><MoneyInput size="lg" value={v} onChange={setV} currency={cur} onCurrencyChange={setCur} baseCurrency="BYN" rate="3,10" /><Input label="Описание" placeholder="Например, продукты на неделю" icon="pencil" /></div>
+<div style={{display:'flex',flexDirection:'column',gap:14}}><Select label="Категория" value="Продукты" options={['Продукты','Транспорт','Кафе и рестораны']} /><Input label="Курс" value="3,10" suffix="BYN за 1 USD" onChange={()=>{}} /><Input label="Сумма" value="abc" error="Введите число" onChange={()=>{}} /><Checkbox checked={c} onChange={setC} label="Регулярный доход" description="Переносить в следующие месяцы" /><Switch checked={s} onChange={setS} label="Тёмная тема" /></div>
+</div>);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+</script></body></html>
