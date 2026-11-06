@@ -1,6 +1,10 @@
 # Бюджет — материалы для Google Play
 
-Пакет: `com.pinchukov.budget`. Картинки собирает `python3 store/make_store.py`.
+Пакет: `com.pinchukov.budget`.
+
+Политика конфиденциальности (ссылка для Google Play):
+https://pinchukovartur.github.io/Budget/privacy-policy.html
+ Картинки собирает `python3 store/make_store.py`.
 
 Скриншоты: подписи — в `SHOTS` в `make_store.py`. Кадры снимаются с
 эмулятора debug-сборкой на демо-данных (`store/demo/make_demo.py`,
