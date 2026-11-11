@@ -17,6 +17,7 @@ class SettingsScreen extends StatelessWidget {
     required this.onNewCat,
     required this.onToggleReminder,
     required this.onToggleTheme,
+    required this.onAddWidget,
     required this.onOpenCurrency,
     required this.onReset,
   });
@@ -30,6 +31,7 @@ class SettingsScreen extends StatelessWidget {
   final VoidCallback onNewCat;
   final VoidCallback onToggleReminder;
   final VoidCallback onToggleTheme;
+  final VoidCallback onAddWidget;
   final VoidCallback onOpenCurrency;
   final VoidCallback onReset;
 
@@ -217,6 +219,30 @@ class SettingsScreen extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
+              _row(
+                onTap: onAddWidget,
+                divider: true,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Виджет на рабочий стол',
+                              style: TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.ink)),
+                          Text('Дневной лимит, траты и платежи',
+                              style: TextStyle(
+                                  fontSize: 12.5, color: AppColors.muted)),
+                        ],
+                      ),
+                    ),
+                    _chevron(),
+                  ],
+                ),
+              ),
               _row(
                 onTap: onToggleTheme,
                 divider: true,

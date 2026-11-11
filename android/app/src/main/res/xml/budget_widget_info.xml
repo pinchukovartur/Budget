@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- previewImage обязателен: лаунчеры Huawei/EMUI не понимают previewLayout
+     (Android 12) и без картинки не показывают виджет в списке.
+     4×2, растягивается. Раз в 30 минут Android перерисовывает виджет —
+     так дневной лимит пересчитывается при смене дня. Остальное приложение
+     обновляет само после каждого сохранения. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_summary_description"
+    android:initialLayout="@layout/widget_summary"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="200dp"
+    android:minResizeHeight="100dp"
+    android:previewImage="@drawable/widget_preview"
+    android:previewLayout="@layout/widget_summary"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

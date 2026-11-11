@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Виджет «Сводка месяца» (BudgetWidgetProvider). RemoteViews поддерживает
+     только простые View: LinearLayout, TextView, ImageView. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <!-- Шапка: месяц и кнопка «+ Расход». -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="6dp"
+            android:contentDescription="@null"
+            android:src="@mipmap/ic_launcher" />
+
+        <TextView
+            android:id="@+id/tv_month"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:text="Бюджет"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btn_add"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:background="@drawable/widget_button"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="+ Расход"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Плашка: дневной лимит слева, потрачено и дни справа. -->
+    <LinearLayout
+        android:id="@+id/banner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/widget_banner"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="7dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="7dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_limit_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="Можно тратить в день"
+                android:textColor="#D9FFFFFF"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tv_limit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="—"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_spent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textColor="#E6FFFFFF"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tv_days"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textColor="#E6FFFFFF"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Ближайшие неоплаченные платежи (до трёх). -->
+    <TextView
+        android:id="@+id/tv_payments_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Все платежи месяца оплачены"
+        android:textColor="#98A3BE"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <LinearLayout android:id="@+id/pay1" style="@style/WidgetPayRow">
+        <TextView android:id="@+id/pay1_title" style="@style/WidgetPayTitle" />
+        <TextView android:id="@+id/pay1_due" style="@style/WidgetPayDue" />
+        <TextView android:id="@+id/pay1_amount" style="@style/WidgetPayAmount" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/pay2" style="@style/WidgetPayRow">
+        <TextView android:id="@+id/pay2_title" style="@style/WidgetPayTitle" />
+        <TextView android:id="@+id/pay2_due" style="@style/WidgetPayDue" />
+        <TextView android:id="@+id/pay2_amount" style="@style/WidgetPayAmount" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/pay3" style="@style/WidgetPayRow">
+        <TextView android:id="@+id/pay3_title" style="@style/WidgetPayTitle" />
+        <TextView android:id="@+id/pay3_due" style="@style/WidgetPayDue" />
+        <TextView android:id="@+id/pay3_amount" style="@style/WidgetPayAmount" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_more"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:textColor="#98A3BE"
+        android:textSize="11sp"
+        android:visibility="gone" />
+</LinearLayout>

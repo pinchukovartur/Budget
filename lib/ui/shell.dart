@@ -9,9 +9,11 @@ import '../data/payment.dart';
 import '../services/budget_math.dart';
 import '../services/fmt.dart';
 import '../services/home.dart';
+import '../services/home_widget.dart';
 import '../services/passive.dart';
 import '../services/payments.dart';
 import '../services/store.dart';
+import '../services/widget_summary.dart';
 import 'analytics_screen.dart';
 import 'app_colors.dart';
 import 'history_screen.dart';
@@ -78,6 +80,21 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           : (data.cats.isEmpty ? '' : data.cats.first.name);
     });
     await _autoCredit();
+
+    // Виджет «Сводка месяца»: «+ Расход» открывает окно новой траты.
+    HomeWidget.onAction(_onWidgetAction);
+    final action = await HomeWidget.initialAction();
+    if (action != null) _onWidgetAction(action);
+  }
+
+  void _onWidgetAction(String action) {
+    if (!mounted || _data == null) return;
+    if (action == 'add_expense') {
+      _openTab(AppTab.daily);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openTxSheet();
+      });
+    }
   }
 
   /// Приложение вернулось из фона — мог наступить день выплаты.
@@ -97,7 +114,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (mounted && added > 0) setState(() {});
   }
 
-  Future<void> _persist() async => _store!.save(_data!);
+  /// Сохраняет данные и обновляет виджет рабочего стола.
+  Future<void> _persist() async {
+    await _store!.save(_data!);
+    await HomeWidget.update(widgetSummary(_data!, isoToday()));
+  }
 
   void _toast(String msg) {
     final messenger = ScaffoldMessenger.of(context);
@@ -811,6 +832,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               onNewCat: () => _openCatSheet(),
               onToggleReminder: _toggleReminder,
               onToggleTheme: _toggleTheme,
+              onAddWidget: () async {
+                if (!await HomeWidget.pin()) {
+                  _toast('Долгое нажатие на рабочем столе → Виджеты → Бюджет');
+                }
+              },
               onOpenCurrency: _openCurrencySheet,
               onReset: _resetAll,
             ),
