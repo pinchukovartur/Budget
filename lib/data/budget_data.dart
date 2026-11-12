@@ -3,6 +3,7 @@ import 'budget_tx.dart';
 import 'category.dart';
 import 'passive.dart';
 import 'payment.dart';
+import 'planned.dart';
 
 /// Всё состояние приложения одним документом (budget.json).
 class BudgetData {
@@ -12,6 +13,7 @@ class BudgetData {
     List<Article>? articles,
     List<Payment>? payments,
     List<PassiveSource>? passive,
+    List<PlannedExpense>? planned,
     this.plan = 0,
     this.reminder = false,
     this.currency = 'RUB',
@@ -20,13 +22,15 @@ class BudgetData {
         txs = txs ?? [],
         articles = articles ?? [],
         payments = payments ?? [],
-        passive = passive ?? [];
+        passive = passive ?? [],
+        planned = planned ?? [];
 
   final List<Category> cats;
   final List<BudgetTx> txs;
   final List<Article> articles;
   final List<Payment> payments;
   final List<PassiveSource> passive;
+  final List<PlannedExpense> planned;
 
   /// Плановый доход в месяц — используется, пока приход за текущий месяц
   /// не записан.
@@ -66,6 +70,10 @@ class BudgetData {
           for (final p in (json['passive'] as List? ?? []))
             if (p is Map<String, dynamic>) PassiveSource.fromJson(p),
         ],
+        planned: [
+          for (final p in (json['planned'] as List? ?? []))
+            if (p is Map<String, dynamic>) PlannedExpense.fromJson(p),
+        ],
         plan: (json['plan'] as num?)?.toInt() ?? 0,
         reminder: json['reminder'] as bool? ?? false,
         currency: json['currency'] as String? ?? 'RUB',
@@ -78,6 +86,7 @@ class BudgetData {
         'articles': [for (final a in articles) a.toJson()],
         'payments': [for (final p in payments) p.toJson()],
         'passive': [for (final p in passive) p.toJson()],
+        'planned': [for (final p in planned) p.toJson()],
         'plan': plan,
         'reminder': reminder,
         'currency': currency,

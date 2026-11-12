@@ -30,9 +30,11 @@ const _articleIcons = <String, IconData>{
 IconData articleIcon(String key) => _articleIcons[key] ?? Icons.folder_outlined;
 
 /// Цвета статусов из токенов дизайн-системы (--status-*-fg / -bg).
-({String label, Color fg, Color bg}) _statusStyle(PayStatus s) => switch (s) {
+({String label, Color fg, Color bg}) _statusStyle(PayStatus s,
+        {bool saving = false}) =>
+    switch (s) {
       PayStatus.paid => (
-          label: 'Оплачено',
+          label: saving ? 'Отложено' : 'Оплачено',
           fg: AppColors.okFg,
           bg: AppColors.okBg
         ),
@@ -50,10 +52,16 @@ IconData articleIcon(String key) => _articleIcons[key] ?? Icons.folder_outlined;
 
 String dueText(PaymentRow r, String monthKey) {
   final gen = monthsGen[monthNum(monthKey) - 1];
+  final saving = r.payment.saving;
   if (r.tx != null) {
-    return 'оплачено ${int.parse(r.tx!.date.substring(8, 10))} $gen';
+    return '${saving ? 'отложено' : 'оплачено'} '
+        '${int.parse(r.tx!.date.substring(8, 10))} $gen';
   }
-  final prefix = r.status == PayStatus.overdue ? 'просрочено с' : 'до';
+  final prefix = r.status == PayStatus.overdue
+      ? 'просрочено с'
+      : saving
+          ? 'взнос до'
+          : 'до';
   return '$prefix ${r.payment.due} $gen';
 }
 
@@ -79,6 +87,7 @@ class MonthlyScreen extends StatefulWidget {
     required this.onPay,
     required this.onAddPayment,
     required this.onArticle,
+    required this.onAddSaving,
   });
 
   final BudgetData data;
@@ -91,6 +100,9 @@ class MonthlyScreen extends StatefulWidget {
 
   /// null — новая статья.
   final void Function(Article? article) onArticle;
+
+  /// Новое накопление.
+  final VoidCallback onAddSaving;
 
   @override
   State<MonthlyScreen> createState() => _MonthlyScreenState();
@@ -110,6 +122,7 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
     final rows = paymentRows(widget.data, widget.monthKey, widget.todayIso);
     final totals = monthlyTotals(rows);
     final groups = groupByArticle(widget.data, rows);
+    final savings = savingRows(widget.data, widget.monthKey, widget.todayIso);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
@@ -153,15 +166,10 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
           ],
           selected: {_filter},
           onSelectionChanged: (s) => setState(() => _filter = s.first),
-          style: SegmentedButton.styleFrom(
-            visualDensity: VisualDensity.compact,
-            selectedBackgroundColor: AppColors.card,
-            selectedForegroundColor: AppColors.ink,
-            foregroundColor: AppColors.secondary,
-            backgroundColor: AppColors.inkA(.05),
-            side: BorderSide(color: AppColors.inkA(.08)),
-          ),
+          style: segmentStyle(),
         ),
+        const SizedBox(height: 12),
+        _savingsCard(savings),
         for (final g in groups) ...[
           const SizedBox(height: 12),
           _groupCard(g),
@@ -283,6 +291,160 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
     );
   }
 
+  /// Накопления месяца: взносы, прогресс к цели, кнопка «Добавить».
+  Widget _savingsCard(List<PaymentRow> rows) {
+    final visible = rows.where(_show).toList();
+    final active = rows.where((r) => r.tx != null || !r.paused);
+    final plan = active.fold(0, (s, r) => s + r.amount);
+    final saved =
+        rows.where((r) => r.tx != null).fold(0, (s, r) => s + r.amount);
+    final divider = BorderSide(color: AppColors.inkA(.07));
+
+    return Container(
+      decoration: cardDecoration(),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Row(
+              children: [
+                iconTile(Icons.savings_outlined, savingColor),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Накопления',
+                          style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.ink)),
+                      Text(
+                        rows.isEmpty
+                            ? 'откладывайте 10–20% дохода'
+                            : '${goalsCount(rows.length)} · отложено '
+                                '${money(saved)} из ${money(plan)} $cur',
+                        style: TextStyle(fontSize: 13, color: AppColors.muted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          for (final r in visible) _savingRow(r),
+          if (rows.isEmpty)
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              decoration: BoxDecoration(border: Border(top: divider)),
+              child: Text(
+                'Подушка, отпуск, крупная покупка — задайте взнос в месяц '
+                'и цель. Отложенное не считается расходом, но уменьшает '
+                'свободные деньги.',
+                style: TextStyle(
+                    fontSize: 13, height: 1.4, color: AppColors.muted),
+              ),
+            ),
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(border: Border(top: divider)),
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: widget.onAddSaving,
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('Добавить накопление',
+                  style:
+                      TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+              style: TextButton.styleFrom(foregroundColor: const Color(savingColor)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _savingRow(PaymentRow r) {
+    final p = r.payment;
+    final st = _statusStyle(r.status, saving: true);
+    final total = savedTotal(widget.data, p.id, widget.monthKey);
+    final muted = r.tx != null || r.paused;
+    return InkWell(
+      onTap: () => widget.onPay(r),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.inkA(.07))),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(p.title + (r.paused ? ' · пауза' : ''),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.ink)),
+                      Text(
+                        r.paused && r.tx == null
+                            ? 'приостановлено · накоплено ${money(total)} $cur'
+                            : '${dueText(r, widget.monthKey)} · накоплено '
+                                '${money(total)}'
+                                '${p.goal > 0 ? ' из ${money(p.goal)}' : ''} $cur',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 13, color: AppColors.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text('${money(r.amount)} $cur',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: muted ? AppColors.muted : AppColors.ink,
+                          decoration: r.paused && r.tx == null
+                              ? TextDecoration.lineThrough
+                              : null,
+                        )),
+                    if (!r.paused || r.tx != null) ...[
+                      const SizedBox(height: 4),
+                      statusBadge(st),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+            if (p.goal > 0) ...[
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                  value: (total / p.goal).clamp(0.0, 1.0),
+                  minHeight: 5,
+                  backgroundColor: AppColors.inkA(.07),
+                  color: const Color(savingColor),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _paymentRow(PaymentRow r) {
     final p = r.payment;
     final st = _statusStyle(r.status);
@@ -362,6 +524,19 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
     );
   }
 }
+
+/// Цвет накоплений (категориальный «золотой» из дизайн-системы).
+const savingColor = 0xFFC79A1E;
+
+/// Стиль переключателей-сегментов (фильтры, «Повседневные/Запланированные»).
+ButtonStyle segmentStyle() => SegmentedButton.styleFrom(
+      visualDensity: VisualDensity.compact,
+      selectedBackgroundColor: AppColors.card,
+      selectedForegroundColor: AppColors.ink,
+      foregroundColor: AppColors.secondary,
+      backgroundColor: AppColors.inkA(.05),
+      side: BorderSide(color: AppColors.inkA(.08)),
+    );
 
 Widget statusBadge(({String label, Color fg, Color bg}) st) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -957,9 +1132,13 @@ class PaySheet extends StatefulWidget {
     required this.articleName,
     required this.sourceName,
     required this.monthKey,
+    this.savedTotal = 0,
   });
 
   final PaymentRow row;
+
+  /// Для накопления: всего отложено по этот месяц.
+  final int savedTotal;
   final String? articleName;
 
   /// Источник пассивного дохода, из которого оплачивается платёж.
@@ -990,14 +1169,19 @@ class _PaySheetState extends State<PaySheet> {
     final p = r.payment;
     final m = monthNum(widget.monthKey);
     final paid = r.tx != null;
+    final saving = p.saving;
 
     final children = _confirmDelete
         ? [
             sheetHeader(context, 'Удалить «${p.title}»?'),
             const SizedBox(height: 4),
             Text(
-              'Платёж исчезнет с ${monthsGen[m - 1]} и из будущих месяцев. '
-              'Прошлые месяцы и сделанные оплаты не изменятся.',
+              saving
+                  ? 'Накопление исчезнет с ${monthsGen[m - 1]} и из будущих '
+                      'месяцев. Уже отложенные суммы сохранятся в истории.'
+                  : 'Платёж исчезнет с ${monthsGen[m - 1]} и из будущих '
+                      'месяцев. Прошлые месяцы и сделанные оплаты '
+                      'не изменятся.',
               style: TextStyle(
                   fontSize: 15, height: 1.45, color: AppColors.secondary),
             ),
@@ -1038,8 +1222,12 @@ class _PaySheetState extends State<PaySheet> {
             sheetHeader(context, p.title),
             Text(
               [
-                if (widget.articleName != null) widget.articleName!,
-                p.cat,
+                if (widget.articleName != null && !saving) widget.articleName!,
+                if (saving)
+                  'накоплено ${money(widget.savedTotal)}'
+                      '${p.goal > 0 ? ' из ${money(p.goal)}' : ''} $cur'
+                else
+                  p.cat,
                 dueText(r, widget.monthKey),
                 if (widget.sourceName != null) 'из «${widget.sourceName}»',
               ].join(' · '),
@@ -1054,7 +1242,8 @@ class _PaySheetState extends State<PaySheet> {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(
-                  'Оплачено ${money(r.tx!.amount)} $cur · ${dayLabel(r.tx!.date)}',
+                  '${saving ? 'Отложено' : 'Оплачено'} '
+                  '${money(r.tx!.amount)} $cur · ${dayLabel(r.tx!.date)}',
                   style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -1062,7 +1251,7 @@ class _PaySheetState extends State<PaySheet> {
                 ),
               )
             else ...[
-              fieldLabel('Фактическая сумма'),
+              fieldLabel(saving ? 'Сколько отложить' : 'Фактическая сумма'),
               moneyField(_amount),
               const SizedBox(height: 6),
               Text(
@@ -1097,9 +1286,10 @@ class _PaySheetState extends State<PaySheet> {
             ),
             const SizedBox(height: 10),
             if (paid)
-              dangerTextButton('Отменить оплату', () => _done(PayAction.unpay))
+              dangerTextButton(saving ? 'Отменить взнос' : 'Отменить оплату',
+                  () => _done(PayAction.unpay))
             else
-              accentButton('Отметить оплату', () {
+              accentButton(saving ? 'Отложить' : 'Отметить оплату', () {
                 final v = int.tryParse(_amount.text) ?? 0;
                 if (v > 0) _done(PayAction.pay, amount: v);
               }),
@@ -1139,3 +1329,178 @@ Widget warningBox(String title, String text) => Container(
         ],
       ),
     );
+
+/// Новое накопление или изменение шаблона.
+class SavingDraft {
+  SavingDraft({
+    required this.title,
+    required this.amount,
+    required this.due,
+    required this.goal,
+  });
+
+  final String title;
+  final int amount;
+  final int due;
+  final int goal;
+}
+
+/// Накопление: название, взнос в месяц, день взноса и необязательная цель.
+class SavingSheet extends StatefulWidget {
+  const SavingSheet({
+    super.key,
+    this.existing,
+    required this.monthKey,
+    this.income = 0,
+  });
+
+  final Payment? existing;
+  final String monthKey;
+
+  /// Доход месяца — подсказка «10–20%».
+  final int income;
+
+  @override
+  State<SavingSheet> createState() => _SavingSheetState();
+}
+
+class _SavingSheetState extends State<SavingSheet> {
+  late final _title = TextEditingController(text: widget.existing?.title);
+  late final _amount =
+      TextEditingController(text: widget.existing?.amount.toString());
+  late final _goal = TextEditingController(
+      text: (widget.existing?.goal ?? 0) > 0
+          ? widget.existing!.goal.toString()
+          : '');
+  late int _due = widget.existing?.due ?? 10;
+  String? _error;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _amount.dispose();
+    _goal.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final title = _title.text.trim();
+    final amount = int.tryParse(_amount.text) ?? 0;
+    if (title.isEmpty || amount <= 0) {
+      setState(() => _error = 'Введите название и сумму взноса');
+      return;
+    }
+    Navigator.pop(
+      context,
+      SavingDraft(
+        title: title,
+        amount: amount,
+        due: _due,
+        goal: int.tryParse(_goal.text) ?? 0,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final gen = monthsGen[monthNum(widget.monthKey) - 1];
+    final amount = int.tryParse(_amount.text) ?? 0;
+    final goal = int.tryParse(_goal.text) ?? 0;
+    final months = amount > 0 && goal > 0 ? (goal / amount).ceil() : 0;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(child: sheetGrip()),
+          sheetHeader(
+              context,
+              widget.existing != null
+                  ? 'Накопление «${widget.existing!.title}»'
+                  : 'Новое накопление'),
+          Text(
+            widget.existing != null
+                ? 'Уже отложенные суммы не меняются.'
+                : 'Взнос будет напоминать о себе каждый месяц с $gen',
+            style: TextStyle(fontSize: 13, color: AppColors.muted),
+          ),
+          const SizedBox(height: 14),
+          fieldLabel('Название'),
+          TextField(
+            controller: _title,
+            autofocus: widget.existing == null,
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+            style: TextStyle(fontSize: 15, color: AppColors.ink),
+            decoration: sheetInput(hint: 'Например, Финансовая подушка'),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 14,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    fieldLabel('Взнос в месяц'),
+                    moneyField(_amount,
+                        hint: '0', onChanged: (_) => setState(() {})),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 10,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    fieldLabel('День взноса'),
+                    DropdownButtonFormField<int>(
+                      initialValue: _due,
+                      isExpanded: true,
+                      decoration: sheetInput(),
+                      items: [
+                        for (var d = 1; d <= 28; d++)
+                          DropdownMenuItem(value: d, child: Text('до $d-го')),
+                      ],
+                      onChanged: (v) => setState(() => _due = v ?? _due),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (widget.income > 0) ...[
+            const SizedBox(height: 6),
+            Text(
+              '10–20% дохода месяца — ${money(widget.income * .1)}–'
+              '${money(widget.income * .2)} $cur',
+              style: TextStyle(fontSize: 12, color: AppColors.muted),
+            ),
+          ],
+          const SizedBox(height: 14),
+          fieldLabel('Цель (необязательно)'),
+          moneyField(_goal,
+              hint: 'без цели', onChanged: (_) => setState(() {})),
+          if (months > 0) ...[
+            const SizedBox(height: 6),
+            Text(
+              'При таком взносе цель соберётся примерно за $months мес.',
+              style: TextStyle(fontSize: 12, color: AppColors.muted),
+            ),
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: 10),
+            Text(_error!, style: TextStyle(fontSize: 13, color: AppColors.red)),
+          ],
+          const SizedBox(height: 18),
+          accentButton(
+              widget.existing != null ? 'Сохранить' : 'Добавить', _save),
+        ],
+      ),
+    );
+  }
+}

@@ -6,13 +6,16 @@ import '../data/budget_tx.dart';
 import '../data/category.dart';
 import '../data/passive.dart';
 import '../data/payment.dart';
+import '../data/planned.dart';
 import '../services/budget_math.dart';
 import '../services/fmt.dart';
 import '../services/home.dart';
 import '../services/home_widget.dart';
 import '../services/passive.dart';
 import '../services/payments.dart';
+import '../services/planned.dart';
 import '../services/store.dart';
+import '../services/tips.dart';
 import '../services/widget_summary.dart';
 import 'analytics_screen.dart';
 import 'app_colors.dart';
@@ -22,6 +25,7 @@ import 'home_screen.dart';
 import 'monthly_screen.dart';
 import 'nav.dart';
 import 'passive_screen.dart';
+import 'planned_screen.dart';
 import 'settings_screen.dart';
 import 'sheets.dart';
 
@@ -49,6 +53,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   bool _jumping = false;
   String _monthKey = monthKeyOf(isoToday());
   String _selectedCat = '';
+
+  /// В «Повседневных» открыты «Запланированные».
+  bool _plannedMode = false;
   final _search = TextEditingController();
 
   @override
@@ -90,6 +97,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void _onWidgetAction(String action) {
     if (!mounted || _data == null) return;
     if (action == 'add_expense') {
+      _plannedMode = false;
       _openTab(AppTab.daily);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _openTxSheet();
@@ -444,11 +452,16 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         articleName: _data!.articleById(p.articleId)?.name,
         sourceName: _data!.passiveById(p.fundedBy)?.title,
         monthKey: _mk,
+        savedTotal: p.saving ? savedTotal(_data!, p.id, _mk) : 0,
       ),
     );
     if (result == null) return;
     if (result.action == PayAction.edit) {
-      await _openPaymentSheet(p.articleId, existing: p);
+      if (p.saving) {
+        await _openSavingSheet(existing: p);
+      } else {
+        await _openPaymentSheet(p.articleId, existing: p);
+      }
       return;
     }
     final String msg;
@@ -460,21 +473,25 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           id: _newId(),
           date: paymentDate(_mk, p.due, isoToday()),
           title: p.title,
-          cat: p.cat,
+          cat: p.saving ? '' : p.cat,
           amount: result.amount,
+          isSaving: p.saving,
           paymentId: p.id,
         ));
-        msg = '«${p.title}» оплачено: ${money(result.amount)} $cur';
+        msg = p.saving
+            ? 'В «${p.title}» отложено ${money(result.amount)} $cur'
+            : '«${p.title}» оплачено: ${money(result.amount)} $cur';
       case PayAction.unpay:
         _data!.txs.removeWhere((t) => t.id == row.tx!.id);
-        msg = 'Оплата отменена';
+        msg = p.saving ? 'Взнос отменён' : 'Оплата отменена';
       case PayAction.pause:
+        final what = p.saving ? 'Накопление' : 'Платёж';
         if (row.paused) {
           p.pausedFrom = null;
-          msg = 'Платёж возобновлён';
+          msg = '$what возобновлено';
         } else {
           p.pausedFrom = _mk;
-          msg = 'Платёж приостановлен с ${monthsGen[monthNum(_mk) - 1]}';
+          msg = '$what приостановлено с ${monthsGen[monthNum(_mk) - 1]}';
         }
       case PayAction.delete:
         // С первого месяца — удаляем шаблон целиком, иначе обрезаем
@@ -538,6 +555,116 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     setState(() {});
     _toast('«${draft.title}» добавлен'
         '${draft.repeat ? ' — будет повторяться' : ''}');
+  }
+
+  Future<void> _openSavingSheet({Payment? existing}) async {
+    final draft = await showAppSheet<SavingDraft>(
+      context,
+      SavingSheet(
+        existing: existing,
+        monthKey: _mk,
+        income: homeSummary(_data!, _mk, isoToday()).received,
+      ),
+    );
+    if (draft == null) return;
+    if (existing != null) {
+      existing
+        ..title = draft.title
+        ..amount = draft.amount
+        ..due = draft.due
+        ..goal = draft.goal;
+      await _persist();
+      setState(() {});
+      _toast('Накопление сохранено');
+      return;
+    }
+    _data!.payments.add(Payment(
+      id: _newId(),
+      title: draft.title,
+      cat: '',
+      amount: draft.amount,
+      due: draft.due,
+      saving: true,
+      goal: draft.goal,
+      startMonth: _mk,
+    ));
+    await _persist();
+    setState(() {});
+    _toast('Накопление «${draft.title}» добавлено');
+  }
+
+  // ---------- Запланированные ----------
+
+  Future<void> _openPlannedSheet({PlannedExpense? existing}) async {
+    final draft = await showAppSheet<PlannedDraft>(
+      context,
+      PlannedSheet(existing: existing, cats: _data!.cats, date: _quickDate),
+    );
+    if (draft == null) return;
+    if (existing != null) {
+      existing
+        ..title = draft.title
+        ..amount = draft.amount
+        ..cat = draft.cat
+        ..date = draft.date;
+      _toast('Сохранено');
+    } else {
+      _data!.planned.add(PlannedExpense(
+        id: _newId(),
+        title: draft.title,
+        amount: draft.amount,
+        cat: draft.cat,
+        date: draft.date,
+      ));
+      _toast('«${draft.title}» запланировано на ${dateLabel(draft.date)}');
+    }
+    // Трату могли запланировать на другой месяц — показываем его.
+    _monthKey = monthKeyOf(draft.date).compareTo(_maxMonth) <= 0
+        ? monthKeyOf(draft.date)
+        : _monthKey;
+    await _persist();
+    setState(() {});
+  }
+
+  Future<void> _openPlanned(PlannedRow row) async {
+    final result = await showAppSheet<PlannedActionResult>(
+        context, PlannedActionSheet(row: row));
+    if (result == null) return;
+    final item = row.item;
+    final String msg;
+    switch (result.action) {
+      case PlannedAction.edit:
+        await _openPlannedSheet(existing: item);
+        return;
+      case PlannedAction.buy:
+        final today = isoToday();
+        _data!.txs.add(BudgetTx(
+          id: _newId(),
+          // Купили раньше плана — сегодня; иначе в день плана, если он
+          // уже прошёл, а на будущее записывать нельзя.
+          date: item.date.compareTo(today) > 0 ? today : item.date,
+          title: item.title,
+          cat: item.cat,
+          amount: result.amount,
+          plannedId: item.id,
+        ));
+        msg = '«${item.title}» куплено: ${money(result.amount)} $cur';
+      case PlannedAction.unbuy:
+        _data!.txs.removeWhere((t) => t.id == row.tx!.id);
+        msg = 'Покупка отменена';
+      case PlannedAction.postpone:
+        final next = addMonths(item.monthKey, 1);
+        final day =
+            int.parse(item.date.substring(8, 10)).clamp(1, daysInMonth(next));
+        item.date = '$next-${day.toString().padLeft(2, '0')}';
+        msg = '«${item.title}» перенесено на ${dateLabel(item.date)}';
+      case PlannedAction.delete:
+        _data!.planned.removeWhere((p) => p.id == item.id);
+        msg = '«${item.title}» удалено из плана';
+    }
+    await _persist();
+    setState(() {});
+    _toast(msg);
   }
 
   Future<void> _openArticleSheet(Article? existing) async {
@@ -745,12 +872,15 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
     final today = isoToday();
     final stats = monthStats(data, _mk, prevKey: _prevMk, todayIso: today);
+    final summary = homeSummary(data, _mk, today);
 
     Widget bodyOf(AppTab tab) => switch (tab) {
           AppTab.home => HomeScreen(
-              summary: homeSummary(data, _mk, today),
+              summary: summary,
+              tips: homeTips(data, summary, _mk, today),
               passive: passiveRows(data, _mk, today),
               monthKey: _mk,
+              onOpenSavings: () => _openTab(AppTab.monthly),
               onOpenMonthly: () => _openTab(AppTab.monthly),
               onOpenPassive: () => _openTab(AppTab.income),
               onOpenIncome: () => _openTab(AppTab.income),
@@ -762,6 +892,18 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               search: _search,
               onOpenTx: (t) => _openTxSheet(existing: t),
               onChanged: () => setState(() {}),
+              planned: _plannedMode,
+              onMode: (v) {
+                FocusScope.of(context).unfocus();
+                setState(() => _plannedMode = v);
+              },
+              plannedView: PlannedView(
+                data: data,
+                monthKey: _mk,
+                todayIso: today,
+                onOpen: _openPlanned,
+                onAdd: () => _openPlannedSheet(),
+              ),
             ),
           AppTab.monthly => MonthlyScreen(
               data: data,
@@ -770,11 +912,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               onPay: _openPay,
               onAddPayment: _openPaymentSheet,
               onArticle: _openArticleSheet,
+              onAddSaving: () => _openSavingSheet(),
             ),
           AppTab.more => MoreScreen(
               onTab: _openTab,
               subtitles: const {
-                AppTab.planned: 'покупки и крупные траты',
                 AppTab.accounts: 'наличные, накопительные счета',
                 AppTab.stats: 'сравнение месяцев, категории',
                 AppTab.settings: 'категории, лимиты, плановый доход',
@@ -798,12 +940,6 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                 for (final p in data.passive)
                   if (p.isSalary) p.id,
               },
-            ),
-          AppTab.planned => const PlaceholderScreen(
-              icon: Icons.event_available_outlined,
-              title: 'Запланированные расходы',
-              text: 'Крупные покупки со сроком, частичной оплатой и переносом. '
-                  'Раздел в разработке.',
             ),
           AppTab.accounts => const PlaceholderScreen(
               icon: Icons.savings_outlined,
@@ -869,6 +1005,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     }
 
     final fab = switch (_tab) {
+      AppTab.daily when _plannedMode => ('План', () => _openPlannedSheet()),
       AppTab.home || AppTab.daily => ('Расход', () => _openTxSheet()),
       AppTab.monthly => ('Платёж', () => _openPaymentSheet('')),
       AppTab.income => ('Доход', () => _openTxSheet(income: true)),

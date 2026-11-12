@@ -11,7 +11,6 @@ enum AppTab {
   home('Главная'),
   income('Доходы'),
   more('Ещё'),
-  planned('Запланированные'),
   accounts('Счета и накопления'),
   stats('Статистика'),
   settings('Настройки');
@@ -384,7 +383,6 @@ class MoreScreen extends StatelessWidget {
   final Map<AppTab, String> subtitles;
 
   static const _rows = [
-    (AppTab.planned, Icons.event_available_outlined),
     (AppTab.accounts, Icons.savings_outlined),
     (AppTab.stats, Icons.pie_chart_outline),
     (AppTab.settings, Icons.settings_outlined),

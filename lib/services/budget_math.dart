@@ -63,10 +63,21 @@ List<BudgetTx> txsOfMonth(BudgetData data, String monthKey) => [
         if (t.monthKey == monthKey) t
     ];
 
+/// Сумма приходов ([income]) или расходов. Взносы в накопления —
+/// не расход: они считаются отдельно ([sumSaved]).
 int sumOf(Iterable<BudgetTx> txs, {required bool income}) {
   var s = 0;
   for (final t in txs) {
-    if (t.isIncome == income) s += t.amount;
+    if (income ? t.isIncome : t.isExpense) s += t.amount;
+  }
+  return s;
+}
+
+/// Сумма взносов в накопления.
+int sumSaved(Iterable<BudgetTx> txs) {
+  var s = 0;
+  for (final t in txs) {
+    if (t.isSaving) s += t.amount;
   }
   return s;
 }
@@ -74,7 +85,7 @@ int sumOf(Iterable<BudgetTx> txs, {required bool income}) {
 Map<String, int> spentByCat(Iterable<BudgetTx> txs) {
   final map = <String, int>{};
   for (final t in txs) {
-    if (!t.isIncome) map[t.cat] = (map[t.cat] ?? 0) + t.amount;
+    if (t.isExpense) map[t.cat] = (map[t.cat] ?? 0) + t.amount;
   }
   return map;
 }

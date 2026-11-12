@@ -12,6 +12,8 @@ class Payment {
     required this.startMonth,
     this.articleId = '',
     this.fundedBy = '',
+    this.saving = false,
+    this.goal = 0,
     this.endMonth,
     this.pausedFrom,
   });
@@ -35,6 +37,14 @@ class Payment {
   /// пустая строка — основной бюджет. Платёж всё равно остаётся
   /// в общей сумме расходов.
   String fundedBy;
+
+  /// Накопление: ежемесячно откладываемая сумма, а не трата. Взносы
+  /// хранятся записями с [BudgetTx.isSaving] и не входят в расходы,
+  /// но уменьшают свободные деньги месяца.
+  final bool saving;
+
+  /// Цель накопления — сколько всего хотим собрать; 0 — без цели.
+  int goal;
 
   /// yyyy-MM первого месяца.
   final String startMonth;
@@ -60,6 +70,8 @@ class Payment {
         due: (json['due'] as num?)?.toInt() ?? 1,
         articleId: json['article'] as String? ?? '',
         fundedBy: json['fundedBy'] as String? ?? '',
+        saving: json['saving'] as bool? ?? false,
+        goal: (json['goal'] as num?)?.toInt() ?? 0,
         startMonth: json['start'] as String? ?? '',
         endMonth: json['end'] as String?,
         pausedFrom: json['paused'] as String?,
@@ -73,6 +85,8 @@ class Payment {
         'due': due,
         'article': articleId,
         if (fundedBy.isNotEmpty) 'fundedBy': fundedBy,
+        if (saving) 'saving': true,
+        if (goal > 0) 'goal': goal,
         'start': startMonth,
         if (endMonth != null) 'end': endMonth,
         if (pausedFrom != null) 'paused': pausedFrom,

@@ -5,8 +5,11 @@ import '../data/budget_tx.dart';
 import '../services/budget_math.dart';
 import '../services/fmt.dart';
 import 'app_colors.dart';
+import 'monthly_screen.dart';
 
-/// «История»: записи месяца по дням, поиск, тап — редактирование.
+/// «Повседневные»: переключатель «Повседневные / Запланированные».
+/// Повседневные — записи месяца по дням, поиск, тап — редактирование;
+/// запланированные — [plannedView].
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({
     super.key,
@@ -15,7 +18,15 @@ class HistoryScreen extends StatelessWidget {
     required this.search,
     required this.onOpenTx,
     required this.onChanged,
+    required this.planned,
+    required this.onMode,
+    required this.plannedView,
   });
+
+  /// Открыты «Запланированные».
+  final bool planned;
+  final ValueChanged<bool> onMode;
+  final Widget plannedView;
 
   final BudgetData data;
   final String monthKey;
@@ -39,11 +50,32 @@ class HistoryScreen extends StatelessWidget {
     final dates = {for (final t in filtered) t.date}.toList()
       ..sort((a, b) => b.compareTo(a));
 
+    final mode = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: SizedBox(
+        width: double.infinity,
+        child: SegmentedButton<bool>(
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(value: false, label: Text('Повседневные')),
+            ButtonSegment(value: true, label: Text('Запланированные')),
+          ],
+          selected: {planned},
+          onSelectionChanged: (s) => onMode(s.first),
+          style: segmentStyle(),
+        ),
+      ),
+    );
+    if (planned) {
+      return Column(children: [mode, Expanded(child: plannedView)]);
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        mode,
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
           child: TextField(
             controller: search,
             onChanged: (_) => onChanged(),

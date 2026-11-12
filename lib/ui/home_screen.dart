@@ -6,6 +6,7 @@ import '../services/fmt.dart';
 import '../services/home.dart';
 import '../services/passive.dart';
 import '../services/payments.dart';
+import '../services/tips.dart';
 import 'app_colors.dart';
 import 'monthly_screen.dart';
 import 'passive_screen.dart';
@@ -17,8 +18,10 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.summary,
+    required this.tips,
     required this.passive,
     required this.monthKey,
+    required this.onOpenSavings,
     required this.onOpenMonthly,
     required this.onOpenPassive,
     required this.onOpenIncome,
@@ -26,8 +29,10 @@ class HomeScreen extends StatelessWidget {
   });
 
   final HomeSummary summary;
+  final List<Tip> tips;
   final List<PassiveRow> passive;
   final String monthKey;
+  final VoidCallback onOpenSavings;
   final VoidCallback onOpenMonthly;
   final VoidCallback onOpenPassive;
   final VoidCallback onOpenIncome;
@@ -43,6 +48,13 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _overdueAlert(),
         ],
+        if (tips.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _TipCard(tips: tips),
+        ],
+        const SizedBox(height: 12),
+        _SavingsCard(
+            summary: summary, monthKey: monthKey, onOpen: onOpenSavings),
         if (passive.isNotEmpty) ...[
           const SizedBox(height: 12),
           _PassiveCard(
@@ -108,6 +120,8 @@ class HomeScreen extends StatelessWidget {
               'свободно ${money(s.free)}',
               if (current) '${s.daysLeft} дн. до конца',
               if (s.unpaid > 0) 'к оплате ${money(s.unpaid)}',
+              if (s.savingOpen > 0) 'отложить ${money(s.savingOpen)}',
+              if (s.plannedOpen > 0) 'в планах ${money(s.plannedOpen)}',
             ].join('\n'),
             textAlign: TextAlign.right,
             style: TextStyle(
@@ -221,6 +235,201 @@ Widget _square(Color c) => Container(
       decoration:
           BoxDecoration(color: c, borderRadius: BorderRadius.circular(2)),
     );
+
+/// Подсказка по финансовой грамотности; «Ещё совет» листает следующую.
+class _TipCard extends StatefulWidget {
+  const _TipCard({required this.tips});
+
+  final List<Tip> tips;
+
+  @override
+  State<_TipCard> createState() => _TipCardState();
+}
+
+class _TipCardState extends State<_TipCard> {
+  int _index = 0;
+
+  static IconData _icon(TipKind k) => switch (k) {
+        TipKind.saving => Icons.savings_outlined,
+        TipKind.cushion => Icons.shield_outlined,
+        TipKind.planned => Icons.event_available_outlined,
+        TipKind.passive => Icons.account_balance_outlined,
+        TipKind.warning => Icons.warning_amber_rounded,
+        TipKind.general => Icons.lightbulb_outline,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final tips = widget.tips;
+    final tip = tips[_index % tips.length];
+    final warn = tip.kind == TipKind.warning;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 6, 6),
+      decoration: cardDecoration(),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          iconTile(_icon(tip.kind), warn ? 0xFFB8495B : savingColor, size: 36),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('СОВЕТ',
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: .8,
+                        color: AppColors.muted)),
+                const SizedBox(height: 2),
+                Text(tip.title,
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.ink)),
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Text(tip.text,
+                      style: TextStyle(
+                          fontSize: 13,
+                          height: 1.45,
+                          color: AppColors.secondary)),
+                ),
+                if (tips.length > 1)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () => setState(() => _index++),
+                      style: TextButton.styleFrom(
+                          foregroundColor: AppColors.accent),
+                      child: const Text('Ещё совет',
+                          style: TextStyle(fontWeight: FontWeight.w600)),
+                    ),
+                  )
+                else
+                  const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Накопления: отложено за месяц и за год, всего и прогресс к целям.
+class _SavingsCard extends StatelessWidget {
+  const _SavingsCard(
+      {required this.summary, required this.monthKey, required this.onOpen});
+
+  final HomeSummary summary;
+  final String monthKey;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = summary;
+    final rate = s.savingRate;
+    final empty = s.savingPlan == 0 && s.savedTotal == 0;
+    final planShare = s.savingPlan <= 0
+        ? 0.0
+        : ((s.saved) / (s.saved + s.savingOpen)).clamp(0.0, 1.0);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: cardDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: onOpen,
+            child: Row(
+              children: [
+                iconTile(Icons.savings_outlined, savingColor, size: 36),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Накопления',
+                          style: TextStyle(
+                              fontFamily: displayFont,
+                              fontSize: 19,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink)),
+                      Text(
+                          empty
+                              ? 'пока ничего не отложено'
+                              : 'всего ${money(s.savedTotal)} $cur'
+                                  '${s.savingGoal > 0 ? ' из ${money(s.savingGoal)}' : ''}',
+                          style:
+                              TextStyle(fontSize: 12, color: AppColors.muted)),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: AppColors.muted),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(children: [
+            _figure('За месяц', '${money(s.saved)} $cur',
+                color: s.saved > 0 ? const Color(savingColor) : null),
+            _figure('За ${monthKey.substring(0, 4)} год',
+                '${money(s.savedYear)} $cur'),
+          ]),
+          if (s.savingPlan > 0) ...[
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: planShare,
+                minHeight: 6,
+                backgroundColor: AppColors.inkA(.07),
+                color: const Color(savingColor),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                      s.savingOpen > 0
+                          ? 'ещё отложить ${money(s.savingOpen)} $cur'
+                          : 'все взносы месяца внесены',
+                      style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                ),
+                if (rate != null)
+                  Text('$rate% дохода',
+                      style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color:
+                              rate >= 10 ? AppColors.okFg : AppColors.muted)),
+              ],
+            ),
+          ],
+          if (s.savingGoal > 0) ...[
+            const SizedBox(height: 4),
+            _legendLine(
+                Icon(Icons.flag_outlined, size: 14, color: AppColors.muted),
+                'К целям',
+                '${(s.savedTotal * 100 / s.savingGoal).clamp(0, 100).round()}%'),
+          ],
+          if (empty) ...[
+            const SizedBox(height: 10),
+            Text(
+              'Заведите накопление в «Ежемесячных» — взнос будет '
+              'напоминать о себе каждый месяц.',
+              style:
+                  TextStyle(fontSize: 13, height: 1.4, color: AppColors.muted),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
 
 /// Пассивный доход: сколько приносит, сколько уходит на платежи
 /// и какие платежи оплачиваются из него.
