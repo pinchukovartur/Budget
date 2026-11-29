@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">가계부</string>
+    <string name="widget_summary_label">가계부: 이번 달 요약</string>
+    <string name="widget_mini_label">가계부: 하루 한도</string>
+    <string name="widget_summary_description">이번 달 요약: 하루 한도, 지출, 다가오는 결제</string>
+    <string name="widget_mini_description">하루 한도와 이번 달 지출을 한 줄로</string>
+    <string name="widget_open_app">앱을 열어 주세요</string>
+</resources>

@@ -26,7 +26,7 @@ class Store {
       final json = jsonDecode(await _file.readAsString());
       if (json is Map<String, dynamic>) return BudgetData.fromJson(json);
     } catch (e) {
-      debugPrint('Не удалось прочитать ${_file.path}: $e');
+      debugPrint('Не удалось прочитать ${_file.path}: $e'); // l10n-ignore
     }
     return BudgetData.initial();
   }

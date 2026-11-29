@@ -1,3 +1,5 @@
+import 'package:pinch_l10n/pinch_l10n.dart';
+
 import '../data/article.dart';
 import '../data/budget_data.dart';
 import '../data/budget_tx.dart';
@@ -115,12 +117,4 @@ String paymentDate(String monthKey, int due, String todayIso) {
 String nextMonthKey(String monthKey) => addMonths(monthKey, 1);
 
 /// «2 платежа», «5 платежей».
-String paymentsCount(int n) {
-  final m10 = n % 10, m100 = n % 100;
-  final word = m10 == 1 && m100 != 11
-      ? 'платёж'
-      : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)
-          ? 'платежа'
-          : 'платежей';
-  return '$n $word';
-}
+String paymentsCount(int n) => trn('{n} платёж|{n} платежа|{n} платежей', n);

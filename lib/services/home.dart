@@ -1,3 +1,5 @@
+import 'package:pinch_l10n/pinch_l10n.dart';
+
 import '../data/budget_data.dart';
 import 'budget_math.dart';
 import 'fmt.dart';
@@ -120,9 +122,10 @@ HomeSummary homeSummary(BudgetData data, String monthKey, String todayIso) {
     for (final p in r.payouts.skip(r.receivedCount)) {
       incomes.add(IncomeLine(
           r.closing
-              ? '${r.source.title} · закрытие'
+              ? tr('{title} · закрытие', {'title': r.source.title})
               : r.payouts.length > 1
-                  ? '${r.source.title} · ${p.day}-го'
+                  ? tr('{title} · {day}-го',
+                      {'title': r.source.title, 'day': p.day})
                   : r.source.title,
           p.amount,
           received: false));
@@ -136,7 +139,7 @@ HomeSummary homeSummary(BudgetData data, String monthKey, String todayIso) {
       data.plan > 0 &&
       !hasSalary &&
       !incomes.any((i) => i.received)) {
-    incomes.add(IncomeLine('Плановый доход', data.plan, received: false));
+    incomes.add(IncomeLine(tr('Плановый доход'), data.plan, received: false));
   }
 
   final byCat = spentByCat(txs).entries.toList()
@@ -146,7 +149,7 @@ HomeSummary homeSummary(BudgetData data, String monthKey, String todayIso) {
       CatSlice(e.key, data.colorOf(e.key), e.value),
   ];
   final rest = byCat.skip(homeSliceCount).fold(0, (s, e) => s + e.value);
-  if (rest > 0) slices.add(CatSlice('Остальное', otherSliceColor, rest));
+  if (rest > 0) slices.add(CatSlice(tr('Остальное'), otherSliceColor, rest));
 
   final stashes = stashRows(data, monthKey);
   final year = monthKey.substring(0, 4);

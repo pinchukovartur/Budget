@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="Бюджет"
+        android:localeConfig="@xml/locales_config"
+        android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -31,7 +32,7 @@
         <receiver
             android:name=".BudgetWidgetProvider"
             android:exported="true"
-            android:label="Бюджет: сводка месяца">
+            android:label="@string/widget_summary_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -42,7 +43,7 @@
         <receiver
             android:name=".BudgetWidgetMiniProvider"
             android:exported="true"
-            android:label="Бюджет: дневной лимит">
+            android:label="@string/widget_mini_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

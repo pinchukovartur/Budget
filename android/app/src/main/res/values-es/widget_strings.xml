@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Presupuesto</string>
+    <string name="widget_summary_label">Presupuesto: resumen del mes</string>
+    <string name="widget_mini_label">Presupuesto: límite diario</string>
+    <string name="widget_summary_description">Resumen del mes: límite diario, gastos y próximos pagos</string>
+    <string name="widget_mini_description">Límite diario y gastos del mes en una línea</string>
+    <string name="widget_open_app">Abre la app</string>
+</resources>

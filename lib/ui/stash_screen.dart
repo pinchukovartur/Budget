@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pinch_l10n/pinch_l10n.dart';
 
 import '../data/budget_tx.dart';
 import '../data/passive.dart';
@@ -53,16 +54,22 @@ class StashSection extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Накопления',
+                      Text(tr('Накопления'),
                           style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                               color: AppColors.ink)),
                       Text(
                         rows.isEmpty
-                            ? 'откладывайте 10–20% дохода'
-                            : 'всего ${money(total)} $cur'
-                                '${month > 0 ? ' · в этом месяце +${money(month)}' : ''}',
+                            ? tr('откладывайте 10–20% дохода')
+                            : month > 0
+                                ? tr(
+                                    'всего {amount} · в этом месяце +{month}', {
+                                    'amount': '${money(total)} $cur',
+                                    'month': money(month),
+                                  })
+                                : tr('всего {amount}',
+                                    {'amount': '${money(total)} $cur'}),
                         style: TextStyle(fontSize: 13, color: AppColors.muted),
                       ),
                     ],
@@ -95,8 +102,8 @@ class StashSection extends StatelessWidget {
                       ),
                     ),
                   Text(
-                    'Откладывайте, когда есть возможность: взнос не расход, '
-                    'но уменьшает свободные деньги месяца.',
+                    tr('Откладывайте, когда есть возможность: взнос не расход, '
+                        'но уменьшает свободные деньги месяца.'),
                     style: TextStyle(
                         fontSize: 13, height: 1.4, color: AppColors.muted),
                   ),
@@ -110,9 +117,9 @@ class StashSection extends StatelessWidget {
             child: TextButton.icon(
               onPressed: onAdd,
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Добавить накопление',
-                  style:
-                      TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+              label: Text(tr('Добавить накопление'),
+                  style: const TextStyle(
+                      fontSize: 13.5, fontWeight: FontWeight.w600)),
               style: TextButton.styleFrom(
                   foregroundColor: const Color(savingColor)),
             ),
@@ -126,10 +133,12 @@ class StashSection extends StatelessWidget {
     final s = r.stash;
     final sub = [
       s.kind.label,
-      if (s.kind == StashKind.deposit && r.deposit == null) 'вклад удалён',
+      if (s.kind == StashKind.deposit && r.deposit == null) tr('вклад удалён'),
       if (r.deposit != null)
-        'на вкладе ${sourceAmount(r.deposit!, r.deposit!.capital)}',
-      if (r.month > 0) 'в этом месяце +${money(r.month)}',
+        tr('на вкладе {amount}',
+            {'amount': sourceAmount(r.deposit!, r.deposit!.capital)}),
+      if (r.month > 0)
+        tr('в этом месяце +{amount}', {'amount': money(r.month)}),
     ].join(' · ');
     return InkWell(
       onTap: () => onOpen(r),
@@ -174,7 +183,7 @@ class StashSection extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                             color: AppColors.ink)),
                     if (s.goal > 0)
-                      Text('из ${money(s.goal)}',
+                      Text(tr('из {amount}', {'amount': money(s.goal)}),
                           style:
                               TextStyle(fontSize: 12, color: AppColors.muted)),
                   ],
@@ -291,7 +300,7 @@ class _StashSheetState extends State<StashSheet> {
     if (_kind == StashKind.deposit) {
       final d = widget.deposits.where((d) => d.id == _depositId).firstOrNull;
       if (d == null) {
-        setState(() => _error = 'Выберите вклад');
+        setState(() => _error = tr('Выберите вклад'));
         return;
       }
       final title = _title.text.trim();
@@ -305,10 +314,10 @@ class _StashSheetState extends State<StashSheet> {
       return;
     }
     final title = _title.text.trim().isEmpty && _kind == StashKind.reserve
-        ? 'Кубышка'
+        ? tr('Кубышка')
         : _title.text.trim();
     if (title.isEmpty) {
-      setState(() => _error = 'Введите название');
+      setState(() => _error = tr('Введите название'));
       return;
     }
     Navigator.pop(
@@ -322,11 +331,15 @@ class _StashSheetState extends State<StashSheet> {
     final existing = widget.existing;
     if (_confirmDelete) {
       return _sheet([
-        sheetHeader(context, 'Удалить «${existing!.title}»?'),
+        sheetHeader(
+            context, tr('Удалить «{title}»?', {'title': existing!.title})),
         const SizedBox(height: 4),
         Text(
-          'Накопление пропадёт из списка. Уже отложенные суммы останутся '
-          'в истории и итогах${existing.kind == StashKind.deposit ? ', капитал вклада не изменится' : ''}.',
+          existing.kind == StashKind.deposit
+              ? tr('Накопление пропадёт из списка. Уже отложенные суммы '
+                  'останутся в истории и итогах, капитал вклада не изменится.')
+              : tr('Накопление пропадёт из списка. Уже отложенные суммы '
+                  'останутся в истории и итогах.'),
           style:
               TextStyle(fontSize: 15, height: 1.45, color: AppColors.secondary),
         ),
@@ -342,7 +355,7 @@ class _StashSheetState extends State<StashSheet> {
                       foregroundColor: AppColors.ink,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14))),
-                  child: const Text('Отмена'),
+                  child: Text(tr('Отмена')),
                 ),
               ),
             ),
@@ -357,7 +370,7 @@ class _StashSheetState extends State<StashSheet> {
                       backgroundColor: AppColors.red,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14))),
-                  child: const Text('Удалить'),
+                  child: Text(tr('Удалить')),
                 ),
               ),
             ),
@@ -371,12 +384,12 @@ class _StashSheetState extends State<StashSheet> {
       sheetHeader(
           context,
           existing != null
-              ? 'Накопление «${existing.title}»'
-              : 'Новое накопление'),
+              ? tr('Накопление «{title}»', {'title': existing.title})
+              : tr('Новое накопление')),
       Text(
         existing != null
-            ? 'Уже отложенные суммы не меняются.'
-            : 'Взносы разовые: откладывайте, когда получится.',
+            ? tr('Уже отложенные суммы не меняются.')
+            : tr('Взносы разовые: откладывайте, когда получится.'),
         style: TextStyle(fontSize: 13, color: AppColors.muted),
       ),
       const SizedBox(height: 14),
@@ -404,11 +417,11 @@ class _StashSheetState extends State<StashSheet> {
       Text(_kind.hint, style: TextStyle(fontSize: 12, color: AppColors.muted)),
       const SizedBox(height: 14),
       if (_kind == StashKind.deposit) ...[
-        fieldLabel('Вклад'),
+        fieldLabel(tr('Вклад')),
         if (widget.deposits.isEmpty) ...[
           Text(
-            'Вкладов пока нет. Откройте вклад — он появится в «Доходах», '
-            'а взносы будут пополнять его капитал.',
+            tr('Вкладов пока нет. Откройте вклад — он появится в «Доходах», '
+                'а взносы будут пополнять его капитал.'),
             style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.muted),
           ),
           const SizedBox(height: 8),
@@ -418,7 +431,7 @@ class _StashSheetState extends State<StashSheet> {
               onPressed: () =>
                   Navigator.pop(context, StashSheetResult.newDeposit()),
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Открыть вклад'),
+              label: Text(tr('Открыть вклад')),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.ink,
                 side: BorderSide(color: AppColors.inkA(.12)),
@@ -449,20 +462,20 @@ class _StashSheetState extends State<StashSheet> {
               onPressed: () =>
                   Navigator.pop(context, StashSheetResult.newDeposit()),
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Открыть новый вклад'),
+              label: Text(tr('Открыть новый вклад')),
               style: TextButton.styleFrom(
                   foregroundColor: const Color(savingColor)),
             ),
           ),
         const SizedBox(height: 14),
-        fieldLabel('Название (необязательно)'),
+        fieldLabel(tr('Название (необязательно)')),
         TextField(
           controller: _title,
           style: TextStyle(fontSize: 15, color: AppColors.ink),
-          decoration: sheetInput(hint: 'как у вклада'),
+          decoration: sheetInput(hint: tr('как у вклада')),
         ),
       ] else ...[
-        fieldLabel('Название'),
+        fieldLabel(tr('Название')),
         TextField(
           controller: _title,
           autofocus: existing == null,
@@ -471,18 +484,21 @@ class _StashSheetState extends State<StashSheet> {
           },
           style: TextStyle(fontSize: 15, color: AppColors.ink),
           decoration: sheetInput(
-              hint:
-                  _kind == StashKind.reserve ? 'Кубышка' : 'Например, Отпуск'),
+              hint: _kind == StashKind.reserve
+                  ? tr('Кубышка')
+                  : tr('Например, Отпуск')),
         ),
       ],
       const SizedBox(height: 14),
-      fieldLabel('Цель (необязательно)'),
-      moneyField(_goal, hint: 'без цели'),
+      fieldLabel(tr('Цель (необязательно)')),
+      moneyField(_goal, hint: tr('без цели')),
       if (_kind == StashKind.reserve && plan > 0) ...[
         const SizedBox(height: 6),
         Text(
-          'Подушка на 3–6 месяцев платежей — ${money(plan * 3)}–'
-          '${money(plan * 6)} $cur',
+          tr('Подушка на 3–6 месяцев платежей — {from}–{to}', {
+            'from': money(plan * 3),
+            'to': '${money(plan * 6)} $cur',
+          }),
           style: TextStyle(fontSize: 12, color: AppColors.muted),
         ),
       ],
@@ -491,11 +507,11 @@ class _StashSheetState extends State<StashSheet> {
         Text(_error!, style: TextStyle(fontSize: 13, color: AppColors.red)),
       ],
       const SizedBox(height: 18),
-      accentButton(existing != null ? 'Сохранить' : 'Добавить', _save),
+      accentButton(existing != null ? tr('Сохранить') : tr('Добавить'), _save),
       if (existing != null) ...[
         const SizedBox(height: 4),
-        dangerTextButton(
-            'Удалить накопление', () => setState(() => _confirmDelete = true)),
+        dangerTextButton(tr('Удалить накопление'),
+            () => setState(() => _confirmDelete = true)),
       ],
     ]);
   }
@@ -572,7 +588,7 @@ class _StashActionSheetState extends State<StashActionSheet> {
     final s = r.stash;
     final deposit = r.deposit;
     final isDeposit = s.kind == StashKind.deposit && deposit != null;
-    final gen = monthsGen[monthNum(widget.monthKey) - 1];
+    final month = inSentence(monthsNom[monthNum(widget.monthKey) - 1]);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -585,10 +601,16 @@ class _StashActionSheetState extends State<StashActionSheet> {
           Text(
             [
               s.kind.label,
-              'накоплено ${money(r.total)}'
-                  '${s.goal > 0 ? ' из ${money(s.goal)}' : ''} $cur',
+              s.goal > 0
+                  ? tr('накоплено {amount} из {goal}', {
+                      'amount': money(r.total),
+                      'goal': '${money(s.goal)} $cur',
+                    })
+                  : tr('накоплено {amount}',
+                      {'amount': '${money(r.total)} $cur'}),
               if (isDeposit)
-                'на вкладе ${sourceAmount(deposit, deposit.capital)}',
+                tr('на вкладе {amount}',
+                    {'amount': sourceAmount(deposit, deposit.capital)}),
             ].join(' · '),
             style: TextStyle(fontSize: 13, color: AppColors.muted),
           ),
@@ -605,7 +627,7 @@ class _StashActionSheetState extends State<StashActionSheet> {
             ),
           ],
           const SizedBox(height: 16),
-          fieldLabel('Сколько отложить'),
+          fieldLabel(tr('Сколько отложить')),
           moneyField(_amount, hint: '0', autofocus: true),
           if (isDeposit) ...[
             const SizedBox(height: 8),
@@ -615,26 +637,32 @@ class _StashActionSheetState extends State<StashActionSheet> {
               contentPadding: EdgeInsets.zero,
               activeThumbColor: AppColors.onAccent,
               activeTrackColor: AppColors.accent,
-              title: Text('Пополнить капитал вклада',
+              title: Text(tr('Пополнить капитал вклада'),
                   style: TextStyle(fontSize: 15, color: AppColors.ink)),
               subtitle: Text(
                 _toCapital
-                    ? 'Капитал «${deposit.title}» вырастет на эту сумму'
-                        '${deposit.capitalize ? '' : ', доход пересчитается'}.'
-                    : 'Деньги уже на вкладе (например, сумма открытия) — '
-                        'только учесть, что отложено. Капитал не изменится.',
+                    ? deposit.capitalize
+                        ? tr('Капитал «{title}» вырастет на эту сумму.',
+                            {'title': deposit.title})
+                        : tr(
+                            'Капитал «{title}» вырастет на эту сумму, '
+                            'доход пересчитается.',
+                            {'title': deposit.title})
+                    : tr('Деньги уже на вкладе (например, сумма открытия) — '
+                        'только учесть, что отложено. Капитал не изменится.'),
                 style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),
             ),
           ],
           const SizedBox(height: 14),
-          accentButton(isDeposit && _toCapital ? 'Пополнить' : 'Отложить', () {
+          accentButton(
+              isDeposit && _toCapital ? tr('Пополнить') : tr('Отложить'), () {
             final v = int.tryParse(_amount.text) ?? 0;
             if (v > 0) _done(StashAction.put, amount: v);
           }),
           if (r.monthTxs.isNotEmpty) ...[
             const SizedBox(height: 18),
-            fieldLabel('Взносы за $gen'),
+            fieldLabel(tr('Взносы за {month}', {'month': month})),
             for (final t in r.monthTxs)
               Container(
                 margin: const EdgeInsets.only(bottom: 4),
@@ -653,7 +681,7 @@ class _StashActionSheetState extends State<StashActionSheet> {
                     if (t.toCapital)
                       Padding(
                         padding: const EdgeInsets.only(right: 6),
-                        child: Text('на вклад',
+                        child: Text(tr('на вклад'),
                             style: TextStyle(
                                 fontSize: 12, color: AppColors.muted)),
                       ),
@@ -663,7 +691,7 @@ class _StashActionSheetState extends State<StashActionSheet> {
                             fontWeight: FontWeight.w600,
                             color: AppColors.ink)),
                     IconButton(
-                      tooltip: 'Отменить взнос',
+                      tooltip: tr('Отменить взнос'),
                       onPressed: () => _done(StashAction.undo, tx: t),
                       icon: Icon(Icons.undo, size: 18, color: AppColors.red),
                     ),
@@ -675,7 +703,7 @@ class _StashActionSheetState extends State<StashActionSheet> {
           TextButton.icon(
             onPressed: () => _done(StashAction.edit),
             icon: const Icon(Icons.edit_outlined, size: 18),
-            label: const Text('Изменить или удалить'),
+            label: Text(tr('Изменить или удалить')),
             style: TextButton.styleFrom(foregroundColor: AppColors.ink),
           ),
         ],

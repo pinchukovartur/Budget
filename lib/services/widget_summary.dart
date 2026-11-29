@@ -1,3 +1,5 @@
+import 'package:pinch_l10n/pinch_l10n.dart';
+
 import '../data/budget_data.dart';
 import 'fmt.dart';
 import 'home.dart';
@@ -35,5 +37,25 @@ Map<String, Object?> widgetSummary(BudgetData data, String todayIso) {
         },
     ],
     'paymentsMore': rows.length > 3 ? rows.length - 3 : 0,
+    // Подписи на языке приложения: виджет сам не переводит. Шаблоны
+    // с {n}/{amount} Kotlin заполняет сам; daysLeft — готовые строки
+    // для 1…31 дня, потому что дни до конца месяца виджет считает сам.
+    'labels': {
+      'title': tr('Бюджет'),
+      'add': tr('+ Расход'),
+      'perDay': tr('Можно тратить в день'),
+      'deficit': tr('Дефицит до конца месяца'),
+      'newMonth': tr('Новый месяц'),
+      'openApp': tr('откройте приложение'),
+      'spent': tr('потрачено {amount}'),
+      'overdue': tr('просрочен'),
+      'due': tr('до {day}-го'),
+      'more': tr('ещё {n}'),
+      'allPaid': tr('Все платежи месяца оплачены'),
+      'daysLeft': [
+        for (var d = 1; d <= 31; d++)
+          trn('{n} день до конца|{n} дня до конца|{n} дней до конца', d),
+      ],
+    },
   };
 }

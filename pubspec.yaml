@@ -11,6 +11,8 @@ dependencies:
   flutter:
     sdk: flutter
   path_provider: ^2.1.4
+  pinch_l10n:
+    path: packages/pinch_l10n
 
 dev_dependencies:
   flutter_test:

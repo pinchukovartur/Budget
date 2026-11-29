@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:pinch_l10n/pinch_l10n.dart';
 
 import '../data/passive.dart';
 import '../services/fmt.dart';
@@ -20,7 +21,7 @@ const _typeIcons = {
 const _accent = 0xFF13726B;
 
 ({String label, Color fg, Color bg}) get _paidBadge =>
-    (label: 'Получено', fg: AppColors.okFg, bg: AppColors.okBg);
+    (label: tr('Получено'), fg: AppColors.okFg, bg: AppColors.okBg);
 ({Color fg, Color bg}) get _waitBadge =>
     (fg: AppColors.waitFg, bg: AppColors.waitBg);
 
@@ -36,9 +37,12 @@ String sourceMoney(PassiveSource s) => sourceAmount(s, s.amount);
 
 /// «25-го», «10-го и 25-го», «5-го, 15-го и 25-го».
 String daysText(List<int> days) {
-  final d = [for (final x in days) '$x-го'];
+  final d = [
+    for (final x in days) tr('{day}-го', {'day': x})
+  ];
   if (d.length <= 1) return d.isEmpty ? '' : d.first;
-  return '${d.sublist(0, d.length - 1).join(', ')} и ${d.last}';
+  return tr('{list} и {last}',
+      {'list': d.sublist(0, d.length - 1).join(', '), 'last': d.last});
 }
 
 /// «Пассивный доход»: выплаты месяца, вклады с капитализацией, покрытие
@@ -77,12 +81,12 @@ class PassiveScreen extends StatelessWidget {
         _empty(),
       ],
       if (!salary && payout.isNotEmpty && capital.isNotEmpty)
-        _section('С выплатами'),
+        _section(tr('С выплатами')),
       for (final r in payout) ...[
         const SizedBox(height: 12),
         Opacity(opacity: r.paused ? .6 : 1, child: _payoutCard(r)),
       ],
-      if (capital.isNotEmpty) _section('С капитализацией'),
+      if (capital.isNotEmpty) _section(tr('С капитализацией')),
       for (final r in capital) ...[
         const SizedBox(height: 12),
         Opacity(opacity: r.paused ? .6 : 1, child: _capitalCard(r)),
@@ -98,8 +102,8 @@ class PassiveScreen extends StatelessWidget {
         ...children,
         const SizedBox(height: 12),
         Text(
-          'Пока выплата не подтверждена, она считается ожидаемой и не входит '
-          'в бюджет месяца.',
+          tr('Пока выплата не подтверждена, она считается ожидаемой и не входит '
+              'в бюджет месяца.'),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12, color: AppColors.muted),
         ),
@@ -113,7 +117,7 @@ class PassiveScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Пассивный доход в этом месяце',
+            Text(tr('Пассивный доход в этом месяце'),
                 style: TextStyle(fontSize: 13, color: AppColors.secondary)),
             const SizedBox(height: 2),
             Text('${t.monthly > 0 ? '+' : ''}${money(t.monthly)} $cur',
@@ -125,21 +129,21 @@ class PassiveScreen extends StatelessWidget {
                     color: AppColors.income)),
             const SizedBox(height: 14),
             Row(children: [
-              _stat('Получено', t.received),
-              _stat('Ожидается', t.expected, color: AppColors.muted),
+              _stat(tr('Получено'), t.received),
+              _stat(tr('Ожидается'), t.expected, color: AppColors.muted),
             ]),
             const SizedBox(height: 12),
             Row(children: [
-              _stat('На платежи', t.covered),
-              _stat('Свободно', t.free,
+              _stat(tr('На платежи'), t.covered),
+              _stat(tr('Свободно'), t.free,
                   color: t.free < 0 ? AppColors.red : AppColors.ink),
             ]),
             if (t.free < 0) ...[
               const SizedBox(height: 12),
               warningBox(
-                  'Распределено больше, чем приносит: '
-                      '${money(-t.free)} $cur',
-                  'Разница будет оплачена из основного бюджета.'),
+                  tr('Распределено больше, чем приносит: {amount}',
+                      {'amount': '${money(-t.free)} $cur'}),
+                  tr('Разница будет оплачена из основного бюджета.')),
             ],
           ],
         ),
@@ -153,15 +157,15 @@ class PassiveScreen extends StatelessWidget {
             Icon(Icons.account_balance_outlined,
                 size: 28, color: AppColors.muted),
             const SizedBox(height: 10),
-            Text('Источников пока нет',
+            Text(tr('Источников пока нет'),
                 style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: AppColors.ink)),
             const SizedBox(height: 4),
             Text(
-              'Добавьте вклад, аренду или другой регулярный доход, '
-              'который не требует работы.',
+              tr('Добавьте вклад, аренду или другой регулярный доход, '
+                  'который не требует работы.'),
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: 14, height: 1.4, color: AppColors.secondary),
@@ -288,21 +292,22 @@ class PassiveScreen extends StatelessWidget {
       type.label,
       if (s.bank.isNotEmpty) s.bank,
       if (type == PassiveType.deposit && s.rate > 0)
-        '${decimalText(s.rate)}% годовых',
-      '${daysText(s.days)} числа',
+        tr('{rate}% годовых', {'rate': decimalText(s.rate)}),
+      tr('{days} числа', {'days': daysText(s.days)}),
     ].join(' · ');
     final badge = r.paused
-        ? (label: 'Пауза', fg: AppColors.secondary, bg: AppColors.inkA(.06))
+        ? (label: tr('Пауза'), fg: AppColors.secondary, bg: AppColors.inkA(.06))
         : allArrived
             ? _paidBadge
             : arrived > 0
                 ? (
-                    label: 'Получено $arrived из $n',
+                    label: tr('Получено {done} из {total}',
+                        {'done': arrived, 'total': n}),
                     fg: _paidBadge.fg,
                     bg: _paidBadge.bg,
                   )
                 : (
-                    label: s.expect ? 'Ожидается' : 'Не ожидается',
+                    label: s.expect ? tr('Ожидается') : tr('Не ожидается'),
                     fg: _waitBadge.fg,
                     bg: _waitBadge.bg,
                   );
@@ -316,15 +321,17 @@ class PassiveScreen extends StatelessWidget {
         children: [
           _header(r, sub, '+${sourceMoney(s)}', allArrived, badge),
           if (type == PassiveType.deposit && s.capital > 0)
-            _line('Капитал', sourceAmount(s, s.capital)),
+            _line(tr('Капитал'), sourceAmount(s, s.capital)),
           if (s.closeDate != null)
-            _line('Закрытие вклада', dateLabel(s.closeDate!)),
+            _line(tr('Закрытие вклада'), dateLabel(s.closeDate!)),
           if (n > 1)
             for (final (i, p) in r.payouts.indexed)
               _line(
-                '${p.day}-го${i < arrived ? ' · получено' : ''}',
+                i < arrived
+                    ? tr('{day}-го · получено', {'day': p.day})
+                    : tr('{day}-го', {'day': p.day}),
                 '${money(i < arrived ? r.txs[i].amount : p.amount)} '
-                    '$cur',
+                '$cur',
                 color: i < arrived ? AppColors.income : AppColors.muted,
               ),
           if (!s.isSalary)
@@ -337,9 +344,11 @@ class PassiveScreen extends StatelessWidget {
           if (next != null && !r.paused)
             _confirm(
                 n > 1
-                    ? 'Подтвердить выплату ${next.day}-го · '
-                        '${money(next.amount)} $cur'
-                    : 'Подтвердить получение',
+                    ? tr('Подтвердить выплату {day}-го · {amount}', {
+                        'day': next.day,
+                        'amount': '${money(next.amount)} $cur',
+                      })
+                    : tr('Подтвердить получение'),
                 () => onConfirm(r)),
         ],
       ),
@@ -350,24 +359,24 @@ class PassiveScreen extends StatelessWidget {
   Widget _capitalCard(PassiveRow r) {
     final s = r.source;
     final sub = [
-      'Депозит',
+      tr('Депозит'),
       if (s.bank.isNotEmpty) s.bank,
-      if (s.rate > 0) '${decimalText(s.rate)}% годовых',
-      'капитализация',
+      if (s.rate > 0) tr('{rate}% годовых', {'rate': decimalText(s.rate)}),
+      tr('капитализация'),
     ].join(' · ');
     final hasTerm = s.openDate != null && s.closeDate != null;
     final now = s.balanceAt(todayIso);
     final badge = r.paused
-        ? (label: 'Пауза', fg: AppColors.secondary, bg: AppColors.inkA(.06))
+        ? (label: tr('Пауза'), fg: AppColors.secondary, bg: AppColors.inkA(.06))
         : r.received
             ? _paidBadge
             : r.closing
                 ? (
-                    label: 'Закрытие',
+                    label: tr('Закрытие'),
                     fg: AppColors.warnFg,
                     bg: AppColors.warnBg,
                   )
-                : (label: 'Копится', fg: _waitBadge.fg, bg: _waitBadge.bg);
+                : (label: tr('Копится'), fg: _waitBadge.fg, bg: _waitBadge.bg);
 
     return Container(
       decoration: cardDecoration(),
@@ -381,12 +390,12 @@ class PassiveScreen extends StatelessWidget {
               hasTerm ? '+${sourceAmount(s, s.profitAtClose)}' : '—',
               r.received,
               badge),
-          _line('Капитал', sourceAmount(s, s.capital)),
+          _line(tr('Капитал'), sourceAmount(s, s.capital)),
           if (hasTerm) ...[
-            _line('Сейчас на вкладе ≈', sourceAmount(s, now)),
-            _line('Начислено ≈', '+${sourceAmount(s, now - s.capital)}',
+            _line(tr('Сейчас на вкладе ≈'), sourceAmount(s, now)),
+            _line(tr('Начислено ≈'), '+${sourceAmount(s, now - s.capital)}',
                 color: AppColors.income),
-            _line('При закрытии ${dateLabel(s.closeDate!)}',
+            _line(tr('При закрытии {date}', {'date': dateLabel(s.closeDate!)}),
                 sourceAmount(s, s.balanceAt(s.closeDate!))),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -399,22 +408,22 @@ class PassiveScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: Text(
-                'Укажите даты открытия и закрытия — посчитаю доход.',
+                tr('Укажите даты открытия и закрытия — посчитаю доход.'),
                 style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: Text(
-              'Проценты прибавляются к вкладу. В бюджет доход попадёт '
-              'при закрытии.',
+              tr('Проценты прибавляются к вкладу. В бюджет доход попадёт '
+                  'при закрытии.'),
               style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
           ),
           if (r.nextPayout != null && !r.paused)
             _confirm(
-                'Подтвердить доход при закрытии · '
-                '${money(r.nextPayout!.amount)} $cur',
+                tr('Подтвердить доход при закрытии · {amount}',
+                    {'amount': '${money(r.nextPayout!.amount)} $cur'}),
                 () => onConfirm(r)),
         ],
       ),
@@ -455,10 +464,13 @@ class _TermBar extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text('открыт ${dateLabel(openIso)}',
+              child: Text(tr('открыт {date}', {'date': dateLabel(openIso)}),
                   style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ),
-            Text(left > 0 ? 'ещё $left дн.' : 'срок истёк',
+            Text(
+                left > 0
+                    ? trn('ещё {n} день|ещё {n} дня|ещё {n} дней', left)
+                    : tr('срок истёк'),
                 style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -483,8 +495,10 @@ class _CoverageBar extends StatelessWidget {
     final over = covered > max;
     final fill = max <= 0 ? 0.0 : (covered / max).clamp(0.0, 1.0);
     final label = row.covers.isEmpty
-        ? 'Не привязан к платежам'
-        : 'Покрывает: ${row.covers.map((c) => c.payment.title).join(', ')}';
+        ? tr('Не привязан к платежам')
+        : tr('Покрывает: {payments}', {
+            'payments': row.covers.map((c) => c.payment.title).join(', '),
+          });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -509,7 +523,8 @@ class _CoverageBar extends StatelessWidget {
             if (row.covers.isNotEmpty)
               Text(
                   over
-                      ? 'не хватает ${money(covered - max)} $cur'
+                      ? tr('не хватает {amount}',
+                          {'amount': '${money(covered - max)} $cur'})
                       : '${max == 0 ? 0 : (covered * 100 / max).round()}%',
                   style: TextStyle(
                       fontSize: 12,
@@ -689,19 +704,19 @@ class _PassiveSheetState extends State<PassiveSheet> {
     final p = _preview();
     String? error;
     if (title.isEmpty) {
-      error = 'Введите название';
+      error = tr('Введите название');
     } else if (p.fx <= 0) {
-      error = 'Укажите курс';
+      error = tr('Укажите курс');
     } else if (_isCapital) {
       if (p.capital <= 0 || p.rate <= 0) {
-        error = 'Укажите капитал и ставку';
+        error = tr('Укажите капитал и ставку');
       } else if (_open == null || _close == null) {
-        error = 'Укажите даты открытия и закрытия';
+        error = tr('Укажите даты открытия и закрытия');
       } else if (_close!.compareTo(_open!) <= 0) {
-        error = 'Закрытие должно быть позже открытия';
+        error = tr('Закрытие должно быть позже открытия');
       }
     } else if (p.amount <= 0) {
-      error = 'Введите сумму';
+      error = tr('Введите сумму');
     }
     if (error != null) {
       setState(() => _error = error);
@@ -831,7 +846,7 @@ class _PassiveSheetState extends State<PassiveSheet> {
                   onPressed: () => setState(() => on(null)),
                   icon: const Icon(Icons.close, size: 16),
                   color: AppColors.muted,
-                  tooltip: 'Убрать дату',
+                  tooltip: tr('Убрать дату'),
                 ),
             ],
           ),
@@ -850,20 +865,22 @@ class _PassiveSheetState extends State<PassiveSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(child: sheetGrip()),
-            sheetHeader(context, 'Удалить «${s.title}»?'),
+            sheetHeader(context, tr('Удалить «{title}»?', {'title': s.title})),
             Text(
-              'Источник перестанет учитываться с $gen. Полученные ранее '
-              'суммы останутся в истории, платежи вернутся на основной '
-              'бюджет.',
+              tr(
+                  'Источник перестанет учитываться с {month}. Полученные ранее '
+                  'суммы останутся в истории, платежи вернутся на основной '
+                  'бюджет.',
+                  {'month': gen}),
               style: TextStyle(
                   fontSize: 15, height: 1.45, color: AppColors.secondary),
             ),
             const SizedBox(height: 18),
             accentButton(
-                'Отмена', () => setState(() => _confirmDelete = false)),
+                tr('Отмена'), () => setState(() => _confirmDelete = false)),
             const SizedBox(height: 8),
             dangerTextButton(
-                'Удалить',
+                tr('Удалить'),
                 () => Navigator.pop(
                     context, PassiveSheetResult(PassiveAction.delete))),
           ],
@@ -887,17 +904,17 @@ class _PassiveSheetState extends State<PassiveSheet> {
               context,
               s?.title ??
                   (_type == PassiveType.salary
-                      ? 'Новая зарплата'
-                      : 'Новый источник дохода')),
+                      ? tr('Новая зарплата')
+                      : tr('Новый источник дохода'))),
           Text(
               _type == PassiveType.salary
-                  ? 'Доход от работы'
-                  : 'Пассивный доход',
+                  ? tr('Доход от работы')
+                  : tr('Пассивный доход'),
               style: TextStyle(fontSize: 13, color: AppColors.muted)),
           const SizedBox(height: 14),
           // Зарплата заводится в своей категории — тип у неё не выбирают.
           if (_type != PassiveType.salary) ...[
-            fieldLabel('Тип'),
+            fieldLabel(tr('Тип')),
             _segmented<PassiveType>(
               _type,
               {
@@ -911,25 +928,25 @@ class _PassiveSheetState extends State<PassiveSheet> {
             ),
             const SizedBox(height: 14),
           ],
-          fieldLabel('Название'),
+          fieldLabel(tr('Название')),
           TextField(
             controller: _title,
             autofocus: s == null,
             style: TextStyle(fontSize: 15, color: AppColors.ink),
             decoration: sheetInput(
                 hint: switch (_type) {
-              PassiveType.salary => 'Например, Зарплата или Аванс',
-              PassiveType.deposit => 'Например, Резервный вклад',
-              PassiveType.rent => 'Например, Аренда гаража',
-              PassiveType.other => 'Например, Дивиденды',
+              PassiveType.salary => tr('Например, Зарплата или Аванс'),
+              PassiveType.deposit => tr('Например, Резервный вклад'),
+              PassiveType.rent => tr('Например, Аренда гаража'),
+              PassiveType.other => tr('Например, Дивиденды'),
             }),
           ),
           if (_isDeposit) ...[
             const SizedBox(height: 14),
-            fieldLabel('Вид вклада'),
+            fieldLabel(tr('Вид вклада')),
             _segmented<bool>(
               _capitalize,
-              const {false: 'С выплатами', true: 'С капитализацией'},
+              {false: tr('С выплатами'), true: tr('С капитализацией')},
               (v) {
                 _capitalize = v;
                 _recalc();
@@ -938,14 +955,15 @@ class _PassiveSheetState extends State<PassiveSheet> {
             const SizedBox(height: 6),
             Text(
               _capitalize
-                  ? 'Проценты прибавляются к вкладу, доход — одной суммой '
-                      'при закрытии.'
-                  : 'Проценты приходят вам по ходу срока, одна или несколько '
-                      'выплат в месяц.',
+                  ? tr('Проценты прибавляются к вкладу, доход — одной суммой '
+                      'при закрытии.')
+                  : tr(
+                      'Проценты приходят вам по ходу срока, одна или несколько '
+                      'выплат в месяц.'),
               style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
             const SizedBox(height: 14),
-            fieldLabel('Банк (необязательно)'),
+            fieldLabel(tr('Банк (необязательно)')),
             TextField(
               controller: _bank,
               style: TextStyle(fontSize: 15, color: AppColors.ink),
@@ -960,7 +978,7 @@ class _PassiveSheetState extends State<PassiveSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    fieldLabel('Валюта'),
+                    fieldLabel(tr('Валюта')),
                     DropdownButtonFormField<String>(
                       initialValue: _currency,
                       decoration: sheetInput(),
@@ -982,7 +1000,8 @@ class _PassiveSheetState extends State<PassiveSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      fieldLabel('Курс, $cur за 1 $_currency'),
+                      fieldLabel(tr('Курс, {base} за 1 {currency}',
+                          {'base': cur, 'currency': _currency})),
                       _decimalField(_fx,
                           hint: '0', onChanged: () => setState(() {})),
                     ],
@@ -1001,7 +1020,7 @@ class _PassiveSheetState extends State<PassiveSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      fieldLabel('Капитал'),
+                      fieldLabel(tr('Капитал')),
                       _decimalField(_capital,
                           hint: '0', suffix: cl, onChanged: _recalc),
                     ],
@@ -1013,7 +1032,7 @@ class _PassiveSheetState extends State<PassiveSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      fieldLabel('Ставка'),
+                      fieldLabel(tr('Ставка')),
                       _decimalField(_rate,
                           hint: '10', suffix: '%', onChanged: _recalc),
                     ],
@@ -1030,8 +1049,8 @@ class _PassiveSheetState extends State<PassiveSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      fieldLabel('Открыт'),
-                      _dateField(_open, 'Дата', (v) => _open = v),
+                      fieldLabel(tr('Открыт')),
+                      _dateField(_open, tr('Дата'), (v) => _open = v),
                     ],
                   ),
                 ),
@@ -1040,8 +1059,8 @@ class _PassiveSheetState extends State<PassiveSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      fieldLabel('Закрытие'),
-                      _dateField(_close, 'Дата', (v) => _close = v),
+                      fieldLabel(tr('Закрытие')),
+                      _dateField(_close, tr('Дата'), (v) => _close = v),
                     ],
                   ),
                 ),
@@ -1061,11 +1080,16 @@ class _PassiveSheetState extends State<PassiveSheet> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  'При закрытии ${dateLabel(p.closeDate!)}: '
-                  '${sourceAmount(p, p.balanceAt(p.closeDate!))}\n'
-                  'Доход ≈ +${sourceAmount(p, p.profitAtClose)} '
-                  '(ежемесячная капитализация, '
-                  '${fullMonthsBetween(p.openDate!, p.closeDate!)} мес.)',
+                  tr(
+                      'При закрытии {date}: {balance}\n'
+                      'Доход ≈ +{profit} (ежемесячная капитализация, '
+                      '{months} мес.)',
+                      {
+                        'date': dateLabel(p.closeDate!),
+                        'balance': sourceAmount(p, p.balanceAt(p.closeDate!)),
+                        'profit': sourceAmount(p, p.profitAtClose),
+                        'months': fullMonthsBetween(p.openDate!, p.closeDate!),
+                      }),
                   style: TextStyle(
                       fontSize: 13, height: 1.45, color: AppColors.ink),
                 ),
@@ -1080,8 +1104,8 @@ class _PassiveSheetState extends State<PassiveSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        fieldLabel('Открыт'),
-                        _dateField(_open, 'Дата', (v) => _open = v),
+                        fieldLabel(tr('Открыт')),
+                        _dateField(_open, tr('Дата'), (v) => _open = v),
                       ],
                     ),
                   ),
@@ -1090,8 +1114,8 @@ class _PassiveSheetState extends State<PassiveSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        fieldLabel('Закрытие'),
-                        _dateField(_close, 'бессрочно', (v) => _close = v,
+                        fieldLabel(tr('Закрытие')),
+                        _dateField(_close, tr('бессрочно'), (v) => _close = v,
                             clearable: true),
                       ],
                     ),
@@ -1101,20 +1125,25 @@ class _PassiveSheetState extends State<PassiveSheet> {
               if (_open != null) ...[
                 const SizedBox(height: 6),
                 Text(
-                  'Выплаты — с ${monthsGen[monthNum(addMonths(monthKeyOf(_open!), 1)) - 1]}: '
-                  'в месяц открытия проценты ещё не начислены.',
+                  tr(
+                      'Выплаты — с {month}: в месяц открытия проценты ещё '
+                      'не начислены.',
+                      {
+                        'month': monthsGen[
+                            monthNum(addMonths(monthKeyOf(_open!), 1)) - 1],
+                      }),
                   style: TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
               ],
             ],
             const SizedBox(height: 14),
             fieldLabel(_isDeposit
-                ? 'Доход в месяц (рассчитан, можно изменить)'
-                : 'Сумма в месяц'),
+                ? tr('Доход в месяц (рассчитан, можно изменить)')
+                : tr('Сумма в месяц')),
             _decimalField(_amount,
                 hint: '0', suffix: cl, onChanged: () => setState(() {})),
             const SizedBox(height: 14),
-            fieldLabel('Выплат в месяц'),
+            fieldLabel(tr('Выплат в месяц')),
             _segmented<int>(
               _days.length,
               const {1: '1', 2: '2', 3: '3', 4: '4'},
@@ -1135,7 +1164,9 @@ class _PassiveSheetState extends State<PassiveSheet> {
                               horizontal: 10, vertical: 13)),
                       items: [
                         for (var d = 1; d <= 28; d++)
-                          DropdownMenuItem(value: d, child: Text('$d-го')),
+                          DropdownMenuItem(
+                              value: d,
+                              child: Text(tr('{day}-го', {'day': d}))),
                       ],
                       onChanged: (v) => setState(() => _days[i] = v ?? 1),
                     ),
@@ -1146,57 +1177,60 @@ class _PassiveSheetState extends State<PassiveSheet> {
             if (_days.length > 1 && p.baseAmount > 0) ...[
               const SizedBox(height: 6),
               Text(
-                'По ${money(p.basePayouts.first)} $cur за выплату',
+                tr('По {amount} за выплату',
+                    {'amount': '${money(p.basePayouts.first)} $cur'}),
                 style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),
             ],
             if (_currency != baseCurrency && p.baseAmount > 0) ...[
               const SizedBox(height: 4),
-              Text('≈ ${money(p.baseAmount)} $cur в месяц',
+              Text(
+                  tr('≈ {amount} в месяц',
+                      {'amount': '${money(p.baseAmount)} $cur'}),
                   style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ],
             const SizedBox(height: 6),
             _switch(
-              'Ожидать каждый месяц',
-              'Считать ожидаемым доходом; в бюджет попадёт после '
-                  'подтверждения',
+              tr('Ожидать каждый месяц'),
+              tr('Считать ожидаемым доходом; в бюджет попадёт после '
+                  'подтверждения'),
               _expect,
               (v) => setState(() => _expect = v),
             ),
           ],
           if (_offerFromBudget)
             _switch(
-              'Отложено из бюджета этого месяца',
+              tr('Отложено из бюджета этого месяца'),
               _fromBudget
-                  ? 'Сумма открытия попадёт в «Накопления» этого месяца как '
-                      'отложенная. Капитал не удвоится.'
-                  : 'Деньги были отложены раньше — в бюджете месяца '
-                      'вклад не учитывается.',
+                  ? tr('Сумма открытия попадёт в «Накопления» этого месяца как '
+                      'отложенная. Капитал не удвоится.')
+                  : tr('Деньги были отложены раньше — в бюджете месяца '
+                      'вклад не учитывается.'),
               _fromBudget,
               (v) => setState(() => _fromBudget = v),
             ),
           if (s != null)
             _switch(
-              'Приостановить',
+              tr('Приостановить'),
               _type == PassiveType.salary
-                  ? 'Например, отпуск без сохранения'
-                  : 'Например, аренда прервана',
+                  ? tr('Например, отпуск без сохранения')
+                  : tr('Например, аренда прервана'),
               _paused,
               (v) => setState(() => _paused = v),
             ),
           if (_type == PassiveType.salary) ...[
             const SizedBox(height: 4),
             Text(
-              'Аванс и зарплату удобнее завести отдельно: у них разные '
-              'суммы и дни.',
+              tr('Аванс и зарплату удобнее завести отдельно: у них разные '
+                  'суммы и дни.'),
               style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
           ],
           if (!_isCapital && _type != PassiveType.salary) ...[
             const SizedBox(height: 8),
-            fieldLabel('Покрывает платежи'),
+            fieldLabel(tr('Покрывает платежи')),
             if (covers.isEmpty)
-              Text('Пока ни один платёж не оплачивается из этого дохода.',
+              Text(tr('Пока ни один платёж не оплачивается из этого дохода.'),
                   style: TextStyle(fontSize: 13, color: AppColors.muted))
             else
               Container(
@@ -1230,8 +1264,8 @@ class _PassiveSheetState extends State<PassiveSheet> {
               ),
             const SizedBox(height: 6),
             Text(
-              'Источник оплаты выбирается в платеже на вкладке '
-              '«Ежемесячные».',
+              tr('Источник оплаты выбирается в платеже на вкладке '
+                  '«Ежемесячные».'),
               style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
           ],
@@ -1240,19 +1274,19 @@ class _PassiveSheetState extends State<PassiveSheet> {
             Text(_error!, style: TextStyle(fontSize: 13, color: AppColors.red)),
           ],
           const SizedBox(height: 18),
-          accentButton(s == null ? 'Добавить' : 'Сохранить', _save),
+          accentButton(s == null ? tr('Добавить') : tr('Сохранить'), _save),
           if (row != null && row.receivedCount > 0) ...[
             const SizedBox(height: 8),
             dangerTextButton(
                 row.receivedCount > 1
-                    ? 'Отменить последнюю выплату'
-                    : 'Отменить получение',
+                    ? tr('Отменить последнюю выплату')
+                    : tr('Отменить получение'),
                 () => Navigator.pop(
                     context, PassiveSheetResult(PassiveAction.unconfirm))),
           ],
           if (s != null) ...[
             const SizedBox(height: 4),
-            dangerTextButton('Удалить источник',
+            dangerTextButton(tr('Удалить источник'),
                 () => setState(() => _confirmDelete = true)),
           ],
         ],

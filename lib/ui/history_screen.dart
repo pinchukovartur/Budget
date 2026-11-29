@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pinch_l10n/pinch_l10n.dart';
 
 import '../data/budget_data.dart';
 import '../data/budget_tx.dart';
@@ -61,10 +62,10 @@ class HistoryScreen extends StatelessWidget {
         child: SegmentedButton<SpendMode>(
           showSelectedIcon: false,
           segments: [
-            for (final (m, label) in const [
-              (SpendMode.daily, 'Повседневные'),
-              (SpendMode.monthly, 'Ежемесячные'),
-              (SpendMode.planned, 'Запланированные'),
+            for (final (m, label) in [
+              (SpendMode.daily, tr('Повседневные')),
+              (SpendMode.monthly, tr('Ежемесячные')),
+              (SpendMode.planned, tr('Запланированные')),
             ])
               ButtonSegment(
                 value: m,
@@ -101,7 +102,7 @@ class HistoryScreen extends StatelessWidget {
                 fontWeight: FontWeight.w500,
                 color: AppColors.ink),
             decoration: InputDecoration(
-              hintText: 'Поиск по названию или категории',
+              hintText: tr('Поиск по названию или категории'),
               hintStyle: TextStyle(color: AppColors.hint),
               filled: true,
               fillColor: AppColors.card,
@@ -127,7 +128,9 @@ class HistoryScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                          q.isEmpty ? 'Расходов пока нет' : 'Ничего не нашлось',
+                          q.isEmpty
+                              ? tr('Расходов пока нет')
+                              : tr('Ничего не нашлось'),
                           style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
@@ -135,9 +138,10 @@ class HistoryScreen extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         q.isEmpty
-                            ? 'Нажмите «Расход», введите сумму и выберите '
-                                'категорию.'
-                            : 'Попробуйте другое слово или переключите месяц.',
+                            ? tr('Нажмите «Расход», введите сумму и выберите '
+                                'категорию.')
+                            : tr(
+                                'Попробуйте другое слово или переключите месяц.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             fontSize: 13, height: 1.5, color: AppColors.muted),
@@ -157,7 +161,7 @@ class HistoryScreen extends StatelessWidget {
   }
 
   static String _initials(BudgetTx t) {
-    if (t.isIncome) return 'Пр';
+    if (t.isIncome) return tr('Пр');
     if (t.cat.isEmpty) return '—';
     return t.cat.length >= 2 ? t.cat.substring(0, 2) : t.cat;
   }
@@ -239,7 +243,7 @@ class HistoryScreen extends StatelessWidget {
                                 fontWeight: FontWeight.w500,
                                 color: AppColors.ink)),
                         const SizedBox(height: 2),
-                        Text(t.isIncome ? 'Приход' : t.cat,
+                        Text(t.isIncome ? tr('Приход') : t.cat,
                             style: TextStyle(
                                 fontSize: 12, color: AppColors.muted)),
                       ],

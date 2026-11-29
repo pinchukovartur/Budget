@@ -79,8 +79,10 @@ class BudgetWidgetProvider : AppWidgetProvider() {
                 .getString(KEY_SUMMARY, null)
             if (raw == null) {
                 // Виджет поставили, а приложение ещё ни разу не открывали.
-                if (!mini) views.setTextViewText(R.id.tv_month, "Бюджет")
-                views.setTextViewText(R.id.tv_limit_label, "Откройте приложение")
+                if (!mini) views.setTextViewText(R.id.tv_month,
+                    context.getString(R.string.app_name))
+                views.setTextViewText(R.id.tv_limit_label,
+                    context.getString(R.string.widget_open_app))
                 views.setTextViewText(R.id.tv_limit, "—")
                 views.setTextViewText(R.id.tv_days, "")
                 views.setTextViewText(R.id.tv_spent, "")
@@ -89,6 +91,10 @@ class BudgetWidgetProvider : AppWidgetProvider() {
             }
 
             val s = JSONObject(raw)
+            val l = s.optJSONObject("labels") ?: JSONObject()
+            // Подписи приходят из приложения уже переведёнными; запасной
+            // английский — для сводки, сохранённой до появления подписей.
+            fun t(key: String, fallback: String) = l.optString(key, fallback)
             val cur = s.optString("currency")
             val free = s.optInt("free")
             val now = Calendar.getInstance()
@@ -97,40 +103,50 @@ class BudgetWidgetProvider : AppWidgetProvider() {
             val current = s.optString("month") == month
 
             if (!mini) views.setTextViewText(R.id.tv_month, s.optString("monthLabel"))
+            views.setTextViewText(R.id.btn_add, t("add", "+ Expense"))
             views.setTextViewText(R.id.tv_spent,
-                "потрачено ${money(s.optInt("spent"))} $cur")
+                t("spent", "spent {amount}")
+                    .replace("{amount}", "${money(s.optInt("spent"))} $cur"))
 
             if (!current) {
                 // Наступил новый месяц, а приложение ещё не открывали.
-                views.setTextViewText(R.id.tv_limit_label, "Новый месяц")
+                views.setTextViewText(R.id.tv_limit_label, t("newMonth", "New month"))
                 views.setTextViewText(R.id.tv_limit, "—")
-                views.setTextViewText(R.id.tv_days, "откройте приложение")
+                views.setTextViewText(R.id.tv_days, t("openApp", "open the app"))
                 views.setInt(R.id.banner, "setBackgroundResource", R.drawable.widget_banner)
             } else {
                 val daysLeft = now.getActualMaximum(Calendar.DAY_OF_MONTH) -
                     now.get(Calendar.DAY_OF_MONTH) + 1
                 if (free < 0) {
-                    views.setTextViewText(R.id.tv_limit_label, "Дефицит до конца месяца")
+                    views.setTextViewText(R.id.tv_limit_label,
+                        t("deficit", "Shortfall until month end"))
                     views.setTextViewText(R.id.tv_limit, "${money(-free)} $cur")
                     views.setInt(R.id.banner, "setBackgroundResource",
                         R.drawable.widget_banner_red)
                 } else {
-                    views.setTextViewText(R.id.tv_limit_label, "Можно тратить в день")
+                    views.setTextViewText(R.id.tv_limit_label, t("perDay", "You can spend per day"))
                     views.setTextViewText(R.id.tv_limit, "${money(free / daysLeft)} $cur")
                     views.setInt(R.id.banner, "setBackgroundResource", R.drawable.widget_banner)
                 }
-                views.setTextViewText(R.id.tv_days, "$daysLeft дн. до конца")
+                val days = l.optJSONArray("daysLeft")
+                views.setTextViewText(R.id.tv_days,
+                    if (days != null && daysLeft in 1..days.length())
+                        days.getString(daysLeft - 1)
+                    else "$daysLeft d left")
             }
 
             if (mini) return views
             val list = s.optJSONArray("payments")
             val payments = (0 until (list?.length() ?: 0)).map { list!!.getJSONObject(it) }
-            showPayments(views, payments, s.optInt("paymentsMore"), cur)
+            views.setTextViewText(R.id.tv_payments_empty,
+                t("allPaid", "All payments this month are paid"))
+            showPayments(views, payments, s.optInt("paymentsMore"), cur, ::t)
             return views
         }
 
         private fun showPayments(
             views: RemoteViews, payments: List<JSONObject>, more: Int, cur: String,
+            t: (String, String) -> String = { _, fallback -> fallback },
         ) {
             for ((i, row) in PAYMENT_ROWS.withIndex()) {
                 val p = payments.getOrNull(i)
@@ -140,14 +156,15 @@ class BudgetWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(row.third, "${money(p.optInt("amount"))} $cur")
                 val overdue = p.optBoolean("overdue")
                 views.setTextViewText(PAYMENT_DUES[i],
-                    if (overdue) "просрочен" else "до ${p.optInt("due")}")
+                    if (overdue) t("overdue", "overdue")
+                    else t("due", "by the {day}").replace("{day}", "${p.optInt("due")}"))
                 views.setTextColor(PAYMENT_DUES[i],
                     if (overdue) 0xFFF2C219.toInt() else 0xFF98A3BE.toInt())
             }
             views.setViewVisibility(R.id.tv_payments_empty,
                 if (payments.isEmpty()) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.tv_more, if (more > 0) View.VISIBLE else View.GONE)
-            views.setTextViewText(R.id.tv_more, "ещё $more")
+            views.setTextViewText(R.id.tv_more, t("more", "+{n} more").replace("{n}", "$more"))
         }
 
         /// Открыть приложение; [action] — команда для Flutter (null — просто открыть).

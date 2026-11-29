@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">家計簿</string>
+    <string name="widget_summary_label">家計簿：今月のまとめ</string>
+    <string name="widget_mini_label">家計簿：1日の上限</string>
+    <string name="widget_summary_description">今月のまとめ：1日の上限、支出、近日の支払い</string>
+    <string name="widget_mini_description">1日の上限と今月の支出を1行で</string>
+    <string name="widget_open_app">アプリを開いてください</string>
+</resources>

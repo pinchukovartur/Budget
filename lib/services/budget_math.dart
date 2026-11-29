@@ -1,3 +1,5 @@
+import 'package:pinch_l10n/pinch_l10n.dart';
+
 import '../data/budget_data.dart';
 import '../data/budget_tx.dart';
 import 'fmt.dart';
@@ -128,9 +130,9 @@ MonthStats monthStats(
           : '${((e.value / (spent == 0 ? 1 : spent)) * 100).round()}%',
       overLimit: over,
       delta: deltaPct == null
-          ? 'новое'
+          ? tr('новое')
           : deltaPct == 0
-              ? 'без изм.'
+              ? tr('без изм.')
               : deltaPct > 0
                   ? '+$deltaPct%'
                   : '−${deltaPct.abs()}%',
@@ -163,15 +165,22 @@ MonthStats monthStats(
   }
   if (bestName == null) return null;
   final prevName = monthsDat[monthNum(prevKey) - 1];
+  final amount = '${money(bestDiff.abs())} $cur';
   return bestPct > 0
       ? (
-          title: '$bestName: +$bestPct% к $prevName',
-          body: 'Разница ${money(bestDiff.abs())} $cur. Если вернуться к '
-              'прошлому уровню, остаток вырастет на столько же.'
+          title: tr('{category}: +{pct}% к {month}',
+              {'category': bestName, 'pct': bestPct, 'month': prevName}),
+          body: tr(
+              'Разница {amount}. Если вернуться к прошлому уровню, остаток '
+              'вырастет на столько же.',
+              {'amount': amount})
         )
       : (
-          title: '$bestName: −${bestPct.abs()}% к $prevName',
-          body: 'Экономия ${money(bestDiff.abs())} $cur относительно прошлого '
-              'месяца. Хороший темп, так держать.'
+          title: tr('{category}: −{pct}% к {month}',
+              {'category': bestName, 'pct': bestPct.abs(), 'month': prevName}),
+          body: tr(
+              'Экономия {amount} относительно прошлого месяца. Хороший темп, '
+              'так держать.',
+              {'amount': amount})
         );
 }

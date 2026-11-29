@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pinch_l10n/pinch_l10n.dart';
 
 import '../data/budget_data.dart';
 import '../data/category.dart';
@@ -51,9 +52,9 @@ class PlannedView extends StatelessWidget {
           child: Row(
             children: [
               for (final (label, value) in [
-                ('Запланировано', totals.plan),
-                ('Куплено', totals.bought),
-                ('В резерве', totals.open),
+                (tr('Запланировано'), totals.plan),
+                (tr('Куплено'), totals.bought),
+                (tr('В резерве'), totals.open),
               ])
                 Expanded(
                   child: Column(
@@ -83,16 +84,16 @@ class PlannedView extends StatelessWidget {
                 Icon(Icons.event_available_outlined,
                     size: 36, color: AppColors.muted),
                 const SizedBox(height: 10),
-                Text('Крупных трат пока нет',
+                Text(tr('Крупных трат пока нет'),
                     style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: AppColors.ink)),
                 const SizedBox(height: 6),
                 Text(
-                  'Отпуск, техника, подарки, ремонт — запланируйте заранее. '
-                  'Сумма зарезервируется, и дневной лимит на Главной '
-                  'учтёт её сразу.',
+                  tr('Отпуск, техника, подарки, ремонт — запланируйте заранее. '
+                      'Сумма зарезервируется, и дневной лимит на Главной '
+                      'учтёт её сразу.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       fontSize: 13, height: 1.5, color: AppColors.muted),
@@ -117,8 +118,9 @@ class PlannedView extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: onAdd,
             icon: const Icon(Icons.add, size: 20),
-            label: const Text('Запланировать трату',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+            label: Text(tr('Запланировать трату'),
+                style:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.ink,
               backgroundColor: AppColors.card,
@@ -201,17 +203,17 @@ class PlannedView extends StatelessWidget {
 ({String label, Color fg, Color bg}) plannedStatusStyle(PlannedRow r) =>
     switch (r.status) {
       PlannedStatus.bought => (
-          label: 'Куплено',
+          label: tr('Куплено'),
           fg: AppColors.okFg,
           bg: AppColors.okBg
         ),
       PlannedStatus.upcoming => (
-          label: 'В плане',
+          label: tr('В плане'),
           fg: AppColors.waitFg,
           bg: AppColors.waitBg
         ),
       PlannedStatus.missed => (
-          label: 'Не куплено',
+          label: tr('Не куплено'),
           fg: AppColors.warnFg,
           bg: AppColors.warnBg
         ),
@@ -259,7 +261,9 @@ class _PlannedSheetState extends State<PlannedSheet> {
 
   String _defaultCat() {
     final names = widget.cats.map((c) => c.name).toList();
-    if (names.contains('Прочее')) return 'Прочее';
+    if (names.contains('Прочее')) return 'Прочее'; // l10n-ignore
+    final other = tr('Прочее');
+    if (names.contains(other)) return other;
     return names.isEmpty ? '' : names.first;
   }
 
@@ -274,7 +278,7 @@ class _PlannedSheetState extends State<PlannedSheet> {
     final title = _title.text.trim();
     final amount = int.tryParse(_amount.text) ?? 0;
     if (title.isEmpty || amount <= 0) {
-      setState(() => _error = 'Введите название и сумму');
+      setState(() => _error = tr('Введите название и сумму'));
       return;
     }
     Navigator.pop(context,
@@ -294,13 +298,13 @@ class _PlannedSheetState extends State<PlannedSheet> {
               context,
               widget.existing != null
                   ? '«${widget.existing!.title}»'
-                  : 'Запланировать трату'),
+                  : tr('Запланировать трату')),
           Text(
-            'Пока не куплено, сумма резервируется из свободных денег месяца.',
+            tr('Пока не куплено, сумма резервируется из свободных денег месяца.'),
             style: TextStyle(fontSize: 13, color: AppColors.muted),
           ),
           const SizedBox(height: 14),
-          fieldLabel('Название'),
+          fieldLabel(tr('Название')),
           TextField(
             controller: _title,
             autofocus: widget.existing == null,
@@ -308,10 +312,10 @@ class _PlannedSheetState extends State<PlannedSheet> {
               if (_error != null) setState(() => _error = null);
             },
             style: TextStyle(fontSize: 15, color: AppColors.ink),
-            decoration: sheetInput(hint: 'Например, Новый ноутбук'),
+            decoration: sheetInput(hint: tr('Например, Новый ноутбук')),
           ),
           const SizedBox(height: 14),
-          fieldLabel('Сумма'),
+          fieldLabel(tr('Сумма')),
           moneyField(_amount, hint: '0'),
           const SizedBox(height: 14),
           Row(
@@ -321,7 +325,7 @@ class _PlannedSheetState extends State<PlannedSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    fieldLabel('Когда'),
+                    fieldLabel(tr('Когда')),
                     InkWell(
                       onTap: () async {
                         FocusScope.of(context).unfocus();
@@ -359,7 +363,7 @@ class _PlannedSheetState extends State<PlannedSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    fieldLabel('Категория'),
+                    fieldLabel(tr('Категория')),
                     DropdownButtonFormField<String>(
                       initialValue: _cat.isEmpty ? null : _cat,
                       isExpanded: true,
@@ -384,7 +388,8 @@ class _PlannedSheetState extends State<PlannedSheet> {
           ],
           const SizedBox(height: 18),
           accentButton(
-              widget.existing != null ? 'Сохранить' : 'Запланировать', _save),
+              widget.existing != null ? tr('Сохранить') : tr('Запланировать'),
+              _save),
         ],
       ),
     );
@@ -438,8 +443,11 @@ class _PlannedActionSheetState extends State<PlannedActionSheet> {
           Center(child: sheetGrip()),
           sheetHeader(context, r.item.title),
           Text(
-            '${r.item.cat} · план на ${dateLabel(r.item.date)} · '
-            '${money(r.item.amount)} $cur',
+            tr('{category} · план на {date} · {amount}', {
+              'category': r.item.cat,
+              'date': dateLabel(r.item.date),
+              'amount': '${money(r.item.amount)} $cur',
+            }),
             style: TextStyle(fontSize: 13, color: AppColors.muted),
           ),
           const SizedBox(height: 16),
@@ -452,7 +460,10 @@ class _PlannedActionSheetState extends State<PlannedActionSheet> {
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Text(
-                'Куплено ${money(r.tx!.amount)} $cur · ${dayLabel(r.tx!.date)}',
+                tr('Куплено {amount} · {date}', {
+                  'amount': '${money(r.tx!.amount)} $cur',
+                  'date': dayLabel(r.tx!.date),
+                }),
                 style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -460,7 +471,7 @@ class _PlannedActionSheetState extends State<PlannedActionSheet> {
               ),
             )
           else ...[
-            fieldLabel('Фактическая сумма'),
+            fieldLabel(tr('Фактическая сумма')),
             moneyField(_amount),
           ],
           const SizedBox(height: 10),
@@ -469,20 +480,20 @@ class _PlannedActionSheetState extends State<PlannedActionSheet> {
               TextButton.icon(
                 onPressed: () => _done(PlannedAction.edit),
                 icon: const Icon(Icons.edit_outlined, size: 18),
-                label: const Text('Изменить'),
+                label: Text(tr('Изменить')),
                 style: TextButton.styleFrom(foregroundColor: AppColors.ink),
               ),
               if (!r.bought) ...[
                 TextButton.icon(
                   onPressed: () => _done(PlannedAction.postpone),
                   icon: const Icon(Icons.redo, size: 18),
-                  label: const Text('На месяц позже'),
+                  label: Text(tr('На месяц позже')),
                   style: TextButton.styleFrom(foregroundColor: AppColors.ink),
                 ),
                 TextButton.icon(
                   onPressed: () => _done(PlannedAction.delete),
                   icon: const Icon(Icons.delete_outline, size: 18),
-                  label: const Text('Удалить'),
+                  label: Text(tr('Удалить')),
                   style: TextButton.styleFrom(foregroundColor: AppColors.red),
                 ),
               ],
@@ -491,9 +502,9 @@ class _PlannedActionSheetState extends State<PlannedActionSheet> {
           const SizedBox(height: 10),
           if (r.bought)
             dangerTextButton(
-                'Отменить покупку', () => _done(PlannedAction.unbuy))
+                tr('Отменить покупку'), () => _done(PlannedAction.unbuy))
           else
-            accentButton('Куплено', () {
+            accentButton(tr('Куплено'), () {
               final v = int.tryParse(_amount.text) ?? 0;
               if (v > 0) _done(PlannedAction.buy, amount: v);
             }),

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">預算</string>
+    <string name="widget_summary_label">預算：本月概覽</string>
+    <string name="widget_mini_label">預算：每日額度</string>
+    <string name="widget_summary_description">本月概覽：每日額度、支出和近期付款</string>
+    <string name="widget_mini_description">每日額度和本月支出，一行顯示</string>
+    <string name="widget_open_app">請開啟應用程式</string>
+</resources>

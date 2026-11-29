@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pinch_l10n/pinch_l10n.dart';
 
 import '../data/budget_tx.dart';
 import '../data/passive.dart';
@@ -100,9 +101,15 @@ class IncomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Записи «Зарплата» и «Аванс» без источника тоже относятся к зарплате.
+    // Сравниваем и с русским названием (записи, сохранённые до перевода),
+    // и с переведённым.
+    const salaryTitles = {'Зарплата', 'Аванс'}; // l10n-ignore
     bool isSalary(BudgetTx t) =>
         salaryIds.contains(t.passiveId) ||
-        (t.passiveId.isEmpty && (t.title == 'Зарплата' || t.title == 'Аванс'));
+        (t.passiveId.isEmpty &&
+            (salaryTitles.contains(t.title) ||
+                t.title == tr('Зарплата') ||
+                t.title == tr('Аванс')));
     final (salExp, salRec) = _lines(salary, isSalary);
     final (oneExp, oneRec) =
         _lines(const [], (t) => t.passiveId.isEmpty && !isSalary(t));
@@ -113,44 +120,44 @@ class IncomeScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
       children: [
         _category(
-          title: 'Зарплата',
+          title: tr('Зарплата'),
           icon: Icons.work_outline,
           type: PassiveType.salary,
           sources: salary,
           expected: salExp,
           received: salRec,
-          empty: 'Добавьте зарплату и аванс с днями выплат — они будут '
-              'ожидаться каждый месяц.',
+          empty: tr('Добавьте зарплату и аванс с днями выплат — они будут '
+              'ожидаться каждый месяц.'),
         ),
         const SizedBox(height: 14),
         _category(
-          title: 'Разовый доход',
+          title: tr('Разовый доход'),
           icon: Icons.redeem_outlined,
           onNew: () => onAdd(''),
           sources: const [],
           expected: oneExp,
           received: oneRec,
-          empty: 'Премия, подработка, подарок, продажа вещей — всё, что '
-              'приходит не по графику.',
+          empty: tr('Премия, подработка, подарок, продажа вещей — всё, что '
+              'приходит не по графику.'),
         ),
         const SizedBox(height: 14),
         _category(
-          title: 'Пассивный доход',
+          title: tr('Пассивный доход'),
           icon: Icons.account_balance_outlined,
           type: PassiveType.deposit,
           sources: passive,
           expected: pasExp,
           received: pasRec,
-          empty: 'Вклады, аренда, кешбэк — доход, который не требует '
-              'работы. Из него можно оплачивать ежемесячные платежи.',
+          empty: tr('Вклады, аренда, кешбэк — доход, который не требует '
+              'работы. Из него можно оплачивать ежемесячные платежи.'),
         ),
         const SizedBox(height: 14),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            'Выплата становится полученной в свой день и сразу входит в '
-            'дневной лимит. Нажмите на выплату, чтобы исправить сумму или '
-            'настроить источник.',
+            tr('Выплата становится полученной в свой день и сразу входит в '
+                'дневной лимит. Нажмите на выплату, чтобы исправить сумму или '
+                'настроить источник.'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: AppColors.muted),
           ),
@@ -216,8 +223,13 @@ class IncomeScreen extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                               color: AppColors.ink)),
                       Text(
-                        'получено ${money(recSum)} $cur'
-                        '${expSum > 0 ? ' · ожидается ${money(expSum)}' : ''}',
+                        expSum > 0
+                            ? tr('получено {received} · ожидается {expected}', {
+                                'received': '${money(recSum)} $cur',
+                                'expected': money(expSum),
+                              })
+                            : tr('получено {amount}',
+                                {'amount': '${money(recSum)} $cur'}),
                         style: TextStyle(fontSize: 13, color: AppColors.muted),
                       ),
                     ],
@@ -225,7 +237,7 @@ class IncomeScreen extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: onNew ?? () => onNewSource(type!),
-                  tooltip: 'Добавить источник',
+                  tooltip: tr('Добавить источник'),
                   icon: Icon(Icons.add_circle_outline,
                       color: AppColors.income, size: 26),
                 ),
@@ -240,15 +252,15 @@ class IncomeScreen extends StatelessWidget {
                       fontSize: 13, height: 1.4, color: AppColors.secondary)),
             ),
           if (expected.isNotEmpty) ...[
-            _sub('Ожидается'),
+            _sub(tr('Ожидается')),
             for (final l in expected) _line(l, plans),
           ],
           if (received.isNotEmpty) ...[
-            _sub('Получено'),
+            _sub(tr('Получено')),
             for (final l in received) _line(l, plans),
           ],
           if (quiet.isNotEmpty) ...[
-            _sub('Без выплат в этом месяце'),
+            _sub(tr('Без выплат в этом месяце')),
             for (final r in quiet) _quietLine(r),
           ],
           if (footer != null)
@@ -287,32 +299,40 @@ class IncomeScreen extends StatelessWidget {
 
     if (r != null) {
       final s = r.source;
-      title = r.payouts.length > 1 ? '${s.title} · ${l.day}-го' : s.title;
+      title = r.payouts.length > 1
+          ? tr('{title} · {day}-го', {'title': s.title, 'day': l.day})
+          : s.title;
       final day = l.day.clamp(1, daysInMonth(monthKey));
       final date = r.closing
           ? s.closeDate!
           : '$monthKey-${day.toString().padLeft(2, '0')}';
       late = date.compareTo(todayIso) < 0;
       sub = r.closing
-          ? 'закрытие вклада ${dateLabel(date)}'
+          ? tr('закрытие вклада {date}', {'date': dateLabel(date)})
           : late
-              ? 'должна была прийти ${dateLabel(date)}'
-              : 'ожидается ${dateLabel(date)}';
+              ? tr('должна была прийти {date}', {'date': dateLabel(date)})
+              : tr('ожидается {date}', {'date': dateLabel(date)});
       onTap = () => onRecord(r, l.day);
     } else {
       title = tx!.title;
       final plan = plans[tx.id];
       sub = [
         isReceived
-            ? 'получено ${dateLabel(tx.date)}'
-            : 'записан на ${dateLabel(tx.date)}',
+            ? tr('получено {date}', {'date': dateLabel(tx.date)})
+            : tr('записан на {date}', {'date': dateLabel(tx.date)}),
         if (tx.isForeign)
-          '${decimalText(tx.orig)} ${tx.currency} по ${decimalText(tx.fx)}',
+          tr('{amount} по {rate}', {
+            'amount': '${decimalText(tx.orig)} ${tx.currency}',
+            'rate': decimalText(tx.fx),
+          }),
         if (plan != null && plan != tx.amount)
-          'план ${money(plan)}, факт ${tx.amount > plan ? '+' : '−'}'
-              '${money((tx.amount - plan).abs())}'
+          tr('план {plan}, факт {diff}', {
+            'plan': money(plan),
+            'diff': '${tx.amount > plan ? '+' : '−'}'
+                '${money((tx.amount - plan).abs())}',
+          })
         else if (plan != null)
-          'по плану',
+          tr('по плану'),
       ].join(' · ');
       onTap = () => onOpenTx(tx);
     }
@@ -377,16 +397,20 @@ class IncomeScreen extends StatelessWidget {
     final s = r.source;
     final first = r.firstPayoutDate;
     final sub = r.paused
-        ? 'на паузе'
+        ? tr('на паузе')
         : first != null
-            ? 'открыт ${dateLabel(s.openDate!)} · '
-                'первая выплата ${dateLabel(first)}'
+            ? tr('открыт {open} · первая выплата {first}', {
+                'open': dateLabel(s.openDate!),
+                'first': dateLabel(first),
+              })
             : s.capitalize && s.closeDate != null
-                ? 'копится до ${dateLabel(s.closeDate!)} · '
-                    '+${sourceAmount(s, s.profitAtClose)}'
+                ? tr('копится до {date} · +{profit}', {
+                    'date': dateLabel(s.closeDate!),
+                    'profit': sourceAmount(s, s.profitAtClose),
+                  })
                 : r.payouts.isNotEmpty && s.expect
-                    ? 'выплат этого месяца нет'
-                    : 'не ожидается каждый месяц';
+                    ? tr('выплат этого месяца нет')
+                    : tr('не ожидается каждый месяц');
     return InkWell(
       onTap: () => onEditSource(s),
       child: Padding(

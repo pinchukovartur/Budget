@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:pinch_l10n/pinch_l10n.dart';
 
 import '../data/article.dart';
 import '../data/budget_data.dart';
@@ -32,17 +33,17 @@ IconData articleIcon(String key) => _articleIcons[key] ?? Icons.folder_outlined;
 /// Цвета статусов из токенов дизайн-системы (--status-*-fg / -bg).
 ({String label, Color fg, Color bg}) _statusStyle(PayStatus s) => switch (s) {
       PayStatus.paid => (
-          label: 'Оплачено',
+          label: tr('Оплачено'),
           fg: AppColors.okFg,
           bg: AppColors.okBg
         ),
       PayStatus.pending => (
-          label: 'Ожидает',
+          label: tr('Ожидает'),
           fg: AppColors.warnFg,
           bg: AppColors.warnBg
         ),
       PayStatus.overdue => (
-          label: 'Просрочено',
+          label: tr('Просрочено'),
           fg: AppColors.badFg,
           bg: AppColors.badBg
         ),
@@ -51,10 +52,13 @@ IconData articleIcon(String key) => _articleIcons[key] ?? Icons.folder_outlined;
 String dueText(PaymentRow r, String monthKey) {
   final gen = monthsGen[monthNum(monthKey) - 1];
   if (r.tx != null) {
-    return 'оплачено ${int.parse(r.tx!.date.substring(8, 10))} $gen';
+    return tr('оплачено {day} {month}',
+        {'day': int.parse(r.tx!.date.substring(8, 10)), 'month': gen});
   }
-  final prefix = r.status == PayStatus.overdue ? 'просрочено с' : 'до';
-  return '$prefix ${r.payment.due} $gen';
+  final args = {'day': r.payment.due, 'month': gen};
+  return r.status == PayStatus.overdue
+      ? tr('просрочено с {day} {month}', args)
+      : tr('до {day} {month}', args);
 }
 
 Widget iconTile(IconData icon, int color, {double size = 40}) => Container(
@@ -120,9 +124,9 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
           child: Row(
             children: [
               for (final (label, value) in [
-                ('План', totals.plan),
-                ('Оплачено', totals.paid),
-                ('Осталось', totals.left),
+                (tr('План'), totals.plan),
+                (tr('Оплачено'), totals.paid),
+                (tr('Осталось'), totals.left),
               ])
                 Expanded(
                   child: Column(
@@ -146,10 +150,10 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
         const SizedBox(height: 12),
         SegmentedButton<_Filter>(
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: _Filter.all, label: Text('Все')),
-            ButtonSegment(value: _Filter.open, label: Text('К оплате')),
-            ButtonSegment(value: _Filter.paid, label: Text('Оплачено')),
+          segments: [
+            ButtonSegment(value: _Filter.all, label: Text(tr('Все'))),
+            ButtonSegment(value: _Filter.open, label: Text(tr('К оплате'))),
+            ButtonSegment(value: _Filter.paid, label: Text(tr('Оплачено'))),
           ],
           selected: {_filter},
           onSelectionChanged: (s) => setState(() => _filter = s.first),
@@ -165,8 +169,9 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
           child: OutlinedButton.icon(
             onPressed: () => widget.onArticle(null),
             icon: const Icon(Icons.create_new_folder_outlined, size: 20),
-            label: const Text('Новая статья расходов',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+            label: Text(tr('Новая статья расходов'),
+                style:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.ink,
               backgroundColor: AppColors.card,
@@ -178,8 +183,8 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Статья группирует платежи и задаёт лимит. '
-          'Категория нужна для статистики.',
+          tr('Статья группирует платежи и задаёт лимит. '
+              'Категория нужна для статистики.'),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12, color: AppColors.muted),
         ),
@@ -214,16 +219,18 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(a?.name ?? 'Без статьи',
+                        Text(a?.name ?? tr('Без статьи'),
                             style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.ink)),
                         Text(
-                          paymentsCount(g.rows.length) +
-                              (limit > 0
-                                  ? ' · лимит ${money(limit)} $cur'
-                                  : ''),
+                          limit > 0
+                              ? tr('{count} · лимит {amount}', {
+                                  'count': paymentsCount(g.rows.length),
+                                  'amount': '${money(limit)} $cur',
+                                })
+                              : paymentsCount(g.rows.length),
                           style:
                               TextStyle(fontSize: 13, color: AppColors.muted),
                         ),
@@ -253,8 +260,8 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               decoration: BoxDecoration(border: Border(top: divider)),
               child: Text(
-                'Платежей пока нет. Добавьте первый — он будет повторяться '
-                'каждый месяц.',
+                tr('Платежей пока нет. Добавьте первый — он будет повторяться '
+                    'каждый месяц.'),
                 style: TextStyle(fontSize: 13, color: AppColors.muted),
               ),
             ),
@@ -265,9 +272,9 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
             child: TextButton.icon(
               onPressed: () => widget.onAddPayment(a?.id ?? ''),
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Добавить платёж',
-                  style:
-                      TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+              label: Text(tr('Добавить платёж'),
+                  style: const TextStyle(
+                      fontSize: 13.5, fontWeight: FontWeight.w600)),
               style: TextButton.styleFrom(foregroundColor: AppColors.accent),
             ),
           ),
@@ -303,7 +310,10 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(p.title + (r.paused ? ' · пауза' : ''),
+                  Text(
+                      r.paused
+                          ? tr('{title} · пауза', {'title': p.title})
+                          : p.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -312,12 +322,15 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
                           color: AppColors.ink)),
                   Text(
                     r.paused && r.tx == null
-                        ? 'приостановлен'
+                        ? tr('приостановлен')
                         : [
                             p.cat,
                             dueText(r, widget.monthKey),
                             if (widget.data.passiveById(p.fundedBy) != null)
-                              'из «${widget.data.passiveById(p.fundedBy)!.title}»',
+                              tr('из «{source}»', {
+                                'source':
+                                    widget.data.passiveById(p.fundedBy)!.title
+                              }),
                           ].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -430,12 +443,14 @@ class _LimitBar extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text('оплачено ${money(paid)} $cur',
+              child: Text(
+                  tr('оплачено {amount}', {'amount': '${money(paid)} $cur'}),
                   style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ),
             Text(
               over
-                  ? 'сверх лимита ${money(paid + open - limit)} $cur'
+                  ? tr('сверх лимита {amount}',
+                      {'amount': '${money(paid + open - limit)} $cur'})
                   : '$pct%',
               style: TextStyle(
                   fontSize: 12,
@@ -537,11 +552,11 @@ class _ArticleSheetState extends State<ArticleSheet> {
   void _save() {
     final name = _name.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = 'Введите название');
+      setState(() => _error = tr('Введите название'));
       return;
     }
     if (widget.takenNames.contains(name)) {
-      setState(() => _error = 'Такая статья уже есть');
+      setState(() => _error = tr('Такая статья уже есть'));
       return;
     }
     Navigator.pop(
@@ -565,9 +580,12 @@ class _ArticleSheetState extends State<ArticleSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Center(child: sheetGrip()),
-          sheetHeader(context,
-              isNew ? 'Новая статья' : 'Статья «${widget.existing!.name}»'),
-          Text('Например: Деревня, Автомобиль, Дети, Животные',
+          sheetHeader(
+              context,
+              isNew
+                  ? tr('Новая статья')
+                  : tr('Статья «{name}»', {'name': widget.existing!.name})),
+          Text(tr('Например: Деревня, Автомобиль, Дети, Животные'),
               style: TextStyle(fontSize: 13, color: AppColors.muted)),
           const SizedBox(height: 14),
           Row(
@@ -582,13 +600,13 @@ class _ArticleSheetState extends State<ArticleSheet> {
                     if (_error != null) setState(() => _error = null);
                   },
                   style: TextStyle(fontSize: 15, color: AppColors.ink),
-                  decoration: sheetInput(hint: 'Название статьи'),
+                  decoration: sheetInput(hint: tr('Название статьи')),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          fieldLabel('Иконка'),
+          fieldLabel(tr('Иконка')),
           GridView.count(
             crossAxisCount: 6,
             shrinkWrap: true,
@@ -621,7 +639,7 @@ class _ArticleSheetState extends State<ArticleSheet> {
             ],
           ),
           const SizedBox(height: 16),
-          fieldLabel('Цвет'),
+          fieldLabel(tr('Цвет')),
           Wrap(
             spacing: 10,
             runSpacing: 10,
@@ -647,17 +665,17 @@ class _ArticleSheetState extends State<ArticleSheet> {
             ],
           ),
           const SizedBox(height: 16),
-          fieldLabel('Месячный лимит (необязательно)'),
-          moneyField(_limit, hint: 'без лимита'),
+          fieldLabel(tr('Месячный лимит (необязательно)')),
+          moneyField(_limit, hint: tr('без лимита')),
           if (_error != null) ...[
             const SizedBox(height: 10),
             Text(_error!, style: TextStyle(fontSize: 13, color: AppColors.red)),
           ],
           const SizedBox(height: 18),
-          accentButton(isNew ? 'Создать статью' : 'Сохранить', _save),
+          accentButton(isNew ? tr('Создать статью') : tr('Сохранить'), _save),
           if (!isNew) ...[
             const SizedBox(height: 8),
-            dangerTextButton('В архив',
+            dangerTextButton(tr('В архив'),
                 () => Navigator.pop(context, ArticleSheetResult.archive())),
           ],
         ],
@@ -717,8 +735,10 @@ class _PaymentSheetState extends State<PaymentSheet> {
   late final _amount =
       TextEditingController(text: widget.existing?.amount.toString());
   late final bool _util = widget.existing == null &&
-      widget.articles
-          .any((a) => a.id == widget.presetArticleId && a.name == 'ЖКХ');
+      widget.articles.any((a) =>
+          a.id == widget.presetArticleId &&
+          (a.name == 'ЖКХ' || // l10n-ignore
+              a.name == tr('ЖКХ')));
   late int _due = widget.existing?.due ?? (_util ? 25 : 15);
   late String _cat = widget.existing?.cat ?? _defaultCat();
   late String _articleId = widget.existing?.articleId ?? widget.presetArticleId;
@@ -732,7 +752,12 @@ class _PaymentSheetState extends State<PaymentSheet> {
 
   String _defaultCat() {
     final names = widget.cats.map((c) => c.name).toList();
-    for (final n in [if (_util) 'Жильё', 'Прочее']) {
+    for (final n in [
+      if (_util) 'Жильё', // l10n-ignore
+      if (_util) tr('Жильё'),
+      'Прочее', // l10n-ignore
+      tr('Прочее'),
+    ]) {
       if (names.contains(n)) return n;
     }
     return names.isEmpty ? '' : names.first;
@@ -749,7 +774,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
     final title = _title.text.trim();
     final amount = int.tryParse(_amount.text) ?? 0;
     if (title.isEmpty || amount <= 0) {
-      setState(() => _error = 'Введите название и сумму');
+      setState(() => _error = tr('Введите название и сумму'));
       return;
     }
     Navigator.pop(
@@ -774,32 +799,35 @@ class _PaymentSheetState extends State<PaymentSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        fieldLabel('Источник оплаты'),
+        fieldLabel(tr('Источник оплаты')),
         DropdownButtonFormField<String>(
           initialValue: _fundedBy,
           isExpanded: true,
           decoration: sheetInput(),
           items: [
-            const DropdownMenuItem(value: '', child: Text('Основной бюджет')),
+            DropdownMenuItem(value: '', child: Text(tr('Основной бюджет'))),
             for (final o in widget.sources)
               DropdownMenuItem(
                 value: o.source.id,
                 child: Text(
-                    '${o.source.title} · свободно ${money(o.free)} $cur',
+                    tr('{source} · свободно {amount}', {
+                      'source': o.source.title,
+                      'amount': '${money(o.free)} $cur',
+                    }),
                     overflow: TextOverflow.ellipsis),
               ),
           ],
           onChanged: (v) => setState(() => _fundedBy = v ?? ''),
         ),
         const SizedBox(height: 6),
-        Text('Платёж остаётся в общей сумме расходов',
+        Text(tr('Платёж остаётся в общей сумме расходов'),
             style: TextStyle(fontSize: 12, color: AppColors.muted)),
         if (short > 0) ...[
           const SizedBox(height: 8),
           warningBox(
-              'Не хватает ${money(short)} $cur',
-              'Свободный остаток этого дохода меньше суммы платежа. '
-                  'Разница будет оплачена из основного бюджета.'),
+              tr('Не хватает {amount}', {'amount': '${money(short)} $cur'}),
+              tr('Свободный остаток этого дохода меньше суммы платежа. '
+                  'Разница будет оплачена из основного бюджета.')),
         ],
       ],
     );
@@ -808,7 +836,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
   @override
   Widget build(BuildContext context) {
     final gen = monthsGen[monthNum(widget.monthKey) - 1];
-    final monthName = monthsNom[monthNum(widget.monthKey) - 1].toLowerCase();
+    final monthName = inSentence(monthsNom[monthNum(widget.monthKey) - 1]);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       child: Column(
@@ -819,21 +847,22 @@ class _PaymentSheetState extends State<PaymentSheet> {
           sheetHeader(
               context,
               widget.existing != null
-                  ? 'Платёж «${widget.existing!.title}»'
+                  ? tr('Платёж «{title}»', {'title': widget.existing!.title})
                   : _util
-                      ? 'Новая коммунальная услуга'
-                      : 'Новый ежемесячный платёж'),
+                      ? tr('Новая коммунальная услуга')
+                      : tr('Новый ежемесячный платёж')),
           Text(
             widget.existing != null
-                ? 'Меняется шаблон платежа. Уже сделанные оплаты '
-                    'не меняются.'
+                ? tr('Меняется шаблон платежа. Уже сделанные оплаты '
+                    'не меняются.')
                 : _repeat
-                    ? 'Появится с $gen и в следующих месяцах'
-                    : 'Только в $monthName',
+                    ? tr('Появится с {month} и в следующих месяцах',
+                        {'month': gen})
+                    : tr('Только в {month}', {'month': monthName}),
             style: TextStyle(fontSize: 13, color: AppColors.muted),
           ),
           const SizedBox(height: 14),
-          fieldLabel('Название'),
+          fieldLabel(tr('Название')),
           TextField(
             controller: _title,
             autofocus: true,
@@ -843,11 +872,11 @@ class _PaymentSheetState extends State<PaymentSheet> {
             style: TextStyle(fontSize: 15, color: AppColors.ink),
             decoration: sheetInput(
                 hint: _util
-                    ? 'Например, Электроэнергия'
-                    : 'Например, Свет в деревне'),
+                    ? tr('Например, Электроэнергия')
+                    : tr('Например, Свет в деревне')),
           ),
           const SizedBox(height: 14),
-          fieldLabel('Сумма'),
+          fieldLabel(tr('Сумма')),
           moneyField(_amount, hint: '0', onChanged: (_) => setState(() {})),
           const SizedBox(height: 14),
           Row(
@@ -858,14 +887,16 @@ class _PaymentSheetState extends State<PaymentSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    fieldLabel('Срок оплаты'),
+                    fieldLabel(tr('Срок оплаты')),
                     DropdownButtonFormField<int>(
                       initialValue: _due,
                       isExpanded: true,
                       decoration: sheetInput(),
                       items: [
                         for (var d = 1; d <= 28; d++)
-                          DropdownMenuItem(value: d, child: Text('до $d-го')),
+                          DropdownMenuItem(
+                              value: d,
+                              child: Text(tr('до {day}-го', {'day': d}))),
                       ],
                       onChanged: (v) => setState(() => _due = v ?? _due),
                     ),
@@ -878,7 +909,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    fieldLabel('Категория'),
+                    fieldLabel(tr('Категория')),
                     DropdownButtonFormField<String>(
                       initialValue: _cat.isEmpty ? null : _cat,
                       isExpanded: true,
@@ -898,13 +929,13 @@ class _PaymentSheetState extends State<PaymentSheet> {
             ],
           ),
           const SizedBox(height: 14),
-          fieldLabel('Статья бюджета'),
+          fieldLabel(tr('Статья бюджета')),
           DropdownButtonFormField<String>(
             initialValue: _articleId,
             isExpanded: true,
             decoration: sheetInput(),
             items: [
-              const DropdownMenuItem(value: '', child: Text('Без статьи')),
+              DropdownMenuItem(value: '', child: Text(tr('Без статьи'))),
               for (final a in widget.articles)
                 if (!a.archived)
                   DropdownMenuItem(value: a.id, child: Text(a.name)),
@@ -919,15 +950,15 @@ class _PaymentSheetState extends State<PaymentSheet> {
             onChanged: (v) => setState(() => _repeat = v),
             contentPadding: EdgeInsets.zero,
             activeTrackColor: AppColors.accent,
-            title: Text('Повторять каждый месяц',
+            title: Text(tr('Повторять каждый месяц'),
                 style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
                     color: AppColors.ink)),
             subtitle: Text(
                 widget.existing != null && !_repeat
-                    ? 'Последний месяц — ${monthsNom[monthNum(widget.monthKey) - 1].toLowerCase()}'
-                    : 'Прошлые месяцы не изменятся',
+                    ? tr('Последний месяц — {month}', {'month': monthName})
+                    : tr('Прошлые месяцы не изменятся'),
                 style: TextStyle(fontSize: 13, color: AppColors.muted)),
           ),
           if (_error != null) ...[
@@ -936,7 +967,8 @@ class _PaymentSheetState extends State<PaymentSheet> {
           ],
           const SizedBox(height: 12),
           accentButton(
-              widget.existing != null ? 'Сохранить' : 'Добавить', _save),
+              widget.existing != null ? tr('Сохранить') : tr('Добавить'),
+              _save),
         ],
       ),
     );
@@ -999,11 +1031,13 @@ class _PaySheetState extends State<PaySheet> {
 
     final children = _confirmDelete
         ? [
-            sheetHeader(context, 'Удалить «${p.title}»?'),
+            sheetHeader(context, tr('Удалить «{title}»?', {'title': p.title})),
             const SizedBox(height: 4),
             Text(
-              'Платёж исчезнет с ${monthsGen[m - 1]} и из будущих '
-              'месяцев. Прошлые месяцы и сделанные оплаты не изменятся.',
+              tr(
+                  'Платёж исчезнет с {month} и из будущих месяцев. '
+                  'Прошлые месяцы и сделанные оплаты не изменятся.',
+                  {'month': monthsGen[m - 1]}),
               style: TextStyle(
                   fontSize: 15, height: 1.45, color: AppColors.secondary),
             ),
@@ -1019,7 +1053,7 @@ class _PaySheetState extends State<PaySheet> {
                           foregroundColor: AppColors.ink,
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14))),
-                      child: const Text('Отмена'),
+                      child: Text(tr('Отмена')),
                     ),
                   ),
                 ),
@@ -1033,7 +1067,7 @@ class _PaySheetState extends State<PaySheet> {
                           backgroundColor: AppColors.red,
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14))),
-                      child: const Text('Удалить'),
+                      child: Text(tr('Удалить')),
                     ),
                   ),
                 ),
@@ -1047,7 +1081,8 @@ class _PaySheetState extends State<PaySheet> {
                 if (widget.articleName != null) widget.articleName!,
                 p.cat,
                 dueText(r, widget.monthKey),
-                if (widget.sourceName != null) 'из «${widget.sourceName}»',
+                if (widget.sourceName != null)
+                  tr('из «{source}»', {'source': widget.sourceName}),
               ].join(' · '),
               style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
@@ -1060,8 +1095,10 @@ class _PaySheetState extends State<PaySheet> {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(
-                  'Оплачено ${money(r.tx!.amount)} $cur · '
-                  '${dayLabel(r.tx!.date)}',
+                  tr('Оплачено {amount} · {date}', {
+                    'amount': '${money(r.tx!.amount)} $cur',
+                    'date': dayLabel(r.tx!.date),
+                  }),
                   style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -1069,12 +1106,14 @@ class _PaySheetState extends State<PaySheet> {
                 ),
               )
             else ...[
-              fieldLabel('Фактическая сумма'),
+              fieldLabel(tr('Фактическая сумма')),
               moneyField(_amount),
               const SizedBox(height: 6),
               Text(
-                'Изменение суммы касается только ${monthsGen[m - 1]}. '
-                'Шаблон и прошлые месяцы не меняются.',
+                tr(
+                    'Изменение суммы касается только {month}. '
+                    'Шаблон и прошлые месяцы не меняются.',
+                    {'month': monthsGen[m - 1]}),
                 style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),
             ],
@@ -1084,29 +1123,31 @@ class _PaySheetState extends State<PaySheet> {
                 TextButton.icon(
                   onPressed: () => _done(PayAction.edit),
                   icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: const Text('Изменить'),
+                  label: Text(tr('Изменить')),
                   style: TextButton.styleFrom(foregroundColor: AppColors.ink),
                 ),
                 TextButton.icon(
                   onPressed: () => _done(PayAction.pause),
                   icon:
                       Icon(r.paused ? Icons.play_arrow : Icons.pause, size: 18),
-                  label: Text(r.paused ? 'Возобновить' : 'Приостановить'),
+                  label:
+                      Text(r.paused ? tr('Возобновить') : tr('Приостановить')),
                   style: TextButton.styleFrom(foregroundColor: AppColors.ink),
                 ),
                 TextButton.icon(
                   onPressed: () => setState(() => _confirmDelete = true),
                   icon: const Icon(Icons.delete_outline, size: 18),
-                  label: const Text('Удалить'),
+                  label: Text(tr('Удалить')),
                   style: TextButton.styleFrom(foregroundColor: AppColors.red),
                 ),
               ],
             ),
             const SizedBox(height: 10),
             if (paid)
-              dangerTextButton('Отменить оплату', () => _done(PayAction.unpay))
+              dangerTextButton(
+                  tr('Отменить оплату'), () => _done(PayAction.unpay))
             else
-              accentButton('Отметить оплату', () {
+              accentButton(tr('Отметить оплату'), () {
                 final v = int.tryParse(_amount.text) ?? 0;
                 if (v > 0) _done(PayAction.pay, amount: v);
               }),

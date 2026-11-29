@@ -1,3 +1,5 @@
+import 'package:pinch_l10n/pinch_l10n.dart';
+
 /// Статья бюджета: группирует ежемесячные платежи (Дом, Автомобиль, Дети…)
 /// и задаёт общий лимит. Платежи ссылаются на статью по id, поэтому
 /// переименование ничего не ломает.
@@ -75,8 +77,8 @@ const articlePalette = [
 
 /// Стартовые статьи из дизайна, без лимитов.
 List<Article> seedArticles() => [
-      Article(id: 'a1', name: 'Дом', icon: 'house', color: 0xFF13726B),
-      Article(id: 'a2', name: 'ЖКХ', icon: 'plug-zap', color: 0xFFC79A1E),
-      Article(id: 'a3', name: 'Автомобиль', icon: 'car', color: 0xFF5A6B85),
-      Article(id: 'a4', name: 'Дети', icon: 'baby', color: 0xFF3F72B5),
+      Article(id: 'a1', name: tr('Дом'), icon: 'house', color: 0xFF13726B),
+      Article(id: 'a2', name: tr('ЖКХ'), icon: 'plug-zap', color: 0xFFC79A1E),
+      Article(id: 'a3', name: tr('Автомобиль'), icon: 'car', color: 0xFF5A6B85),
+      Article(id: 'a4', name: tr('Дети'), icon: 'baby', color: 0xFF3F72B5),
     ];

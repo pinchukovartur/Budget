@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:pinch_l10n/pinch_l10n.dart';
 
 import '../services/fmt.dart';
 import '../services/home.dart';
@@ -79,13 +80,13 @@ class HomeScreen extends StatelessWidget {
     final String label;
     final int value;
     if (deficit) {
-      label = current ? 'Дефицит до конца месяца' : 'Дефицит месяца';
+      label = current ? tr('Дефицит до конца месяца') : tr('Дефицит месяца');
       value = -s.free;
     } else if (current) {
-      label = 'Можно тратить в день';
+      label = tr('Можно тратить в день');
       value = s.dailyLimit;
     } else {
-      label = 'Свободно в месяце';
+      label = tr('Свободно в месяце');
       value = s.free;
     }
     return Container(
@@ -117,10 +118,12 @@ class HomeScreen extends StatelessWidget {
           ),
           Text(
             [
-              'свободно ${money(s.free)}',
-              if (current) '${s.daysLeft} дн. до конца',
-              if (s.unpaid > 0) 'к оплате ${money(s.unpaid)}',
-              if (s.plannedOpen > 0) 'в планах ${money(s.plannedOpen)}',
+              tr('свободно {amount}', {'amount': money(s.free)}),
+              if (current) tr('{n} дн. до конца', {'n': s.daysLeft}),
+              if (s.unpaid > 0)
+                tr('к оплате {amount}', {'amount': money(s.unpaid)}),
+              if (s.plannedOpen > 0)
+                tr('в планах {amount}', {'amount': money(s.plannedOpen)}),
             ].join('\n'),
             textAlign: TextAlign.right,
             style: TextStyle(
@@ -145,7 +148,8 @@ class HomeScreen extends StatelessWidget {
                 size: 20, color: AppColors.warnFg),
             const SizedBox(width: 10),
             Expanded(
-              child: Text('Просрочено платежей: ${summary.overdue}',
+              child: Text(
+                  tr('Просрочено платежей: {n}', {'n': summary.overdue}),
                   style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -154,8 +158,8 @@ class HomeScreen extends StatelessWidget {
             TextButton(
               onPressed: onOpenMonthly,
               style: TextButton.styleFrom(foregroundColor: AppColors.warnFg),
-              child: const Text('Открыть',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
+              child: Text(tr('Открыть'),
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
             ),
           ],
         ),
@@ -274,7 +278,7 @@ class _TipCardState extends State<_TipCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('СОВЕТ',
+                Text(tr('СОВЕТ'),
                     style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -302,8 +306,8 @@ class _TipCardState extends State<_TipCard> {
                       onPressed: () => setState(() => _index++),
                       style: TextButton.styleFrom(
                           foregroundColor: AppColors.accent),
-                      child: const Text('Ещё совет',
-                          style: TextStyle(fontWeight: FontWeight.w600)),
+                      child: Text(tr('Ещё совет'),
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
                     ),
                   )
                 else
@@ -347,7 +351,7 @@ class _SavingsCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Накопления',
+                      Text(tr('Накопления'),
                           style: TextStyle(
                               fontFamily: displayFont,
                               fontSize: 19,
@@ -355,9 +359,15 @@ class _SavingsCard extends StatelessWidget {
                               color: AppColors.ink)),
                       Text(
                           empty
-                              ? 'пока ничего не отложено'
-                              : 'всего ${money(s.savedTotal)} $cur'
-                                  '${s.savingGoal > 0 ? ' из ${money(s.savingGoal)}' : ''}',
+                              ? tr('пока ничего не отложено')
+                              : s.savingGoal > 0
+                                  ? tr('всего {amount} из {goal}', {
+                                      'amount': '${money(s.savedTotal)} $cur',
+                                      'goal': money(s.savingGoal),
+                                    })
+                                  : tr('всего {amount}', {
+                                      'amount': '${money(s.savedTotal)} $cur',
+                                    }),
                           style:
                               TextStyle(fontSize: 12, color: AppColors.muted)),
                     ],
@@ -369,35 +379,35 @@ class _SavingsCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Row(children: [
-            _figure('За месяц', '${money(s.saved)} $cur',
+            _figure(tr('За месяц'), '${money(s.saved)} $cur',
                 color: s.saved > 0 ? const Color(savingColor) : null),
-            _figure('За ${monthKey.substring(0, 4)} год',
+            _figure(tr('За {year} год', {'year': monthKey.substring(0, 4)}),
                 '${money(s.savedYear)} $cur'),
           ]),
           if (rate != null && s.saved > 0) ...[
             const SizedBox(height: 10),
             _legendLine(Icon(Icons.percent, size: 14, color: AppColors.muted),
-                'Доля дохода', '$rate%'),
+                tr('Доля дохода'), '$rate%'),
           ],
           if (s.reserveTotal > 0) ...[
             const SizedBox(height: 4),
             _legendLine(
                 Icon(Icons.shield_outlined, size: 14, color: AppColors.muted),
-                'В кубышке',
+                tr('В кубышке'),
                 '${money(s.reserveTotal)} $cur'),
           ],
           if (s.savingGoal > 0) ...[
             const SizedBox(height: 4),
             _legendLine(
                 Icon(Icons.flag_outlined, size: 14, color: AppColors.muted),
-                'К целям',
+                tr('К целям'),
                 '${(s.savedTotal * 100 / s.savingGoal).clamp(0, 100).round()}%'),
           ],
           if (empty) ...[
             const SizedBox(height: 10),
             Text(
-              'Заведите копилку, кубышку или пополняйте депозит '
-              'в «Расходы → Запланированные».',
+              tr('Заведите копилку, кубышку или пополняйте депозит '
+                  'в «Расходы → Запланированные».'),
               style:
                   TextStyle(fontSize: 13, height: 1.4, color: AppColors.muted),
             ),
@@ -437,14 +447,16 @@ class _PassiveCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _cardTitle('Пассивный доход', '$active ${_sourcesWord(active)}',
+          _cardTitle(
+              tr('Пассивный доход'),
+              trn('{n} источник|{n} источника|{n} источников', active),
               Icons.account_balance_outlined,
               onOpen: onOpen),
           const SizedBox(height: 12),
           Row(children: [
-            _figure('В месяц', '+${money(t.monthly)} $cur',
+            _figure(tr('В месяц'), '+${money(t.monthly)} $cur',
                 color: AppColors.income),
-            _figure('Получено', '${money(t.received)} $cur'),
+            _figure(tr('Получено'), '${money(t.received)} $cur'),
           ]),
           const SizedBox(height: 14),
           ClipRRect(
@@ -471,9 +483,9 @@ class _PassiveCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          _legendLine(_square(AppColors.accent), 'Покрывает платежи',
+          _legendLine(_square(AppColors.accent), tr('Покрывает платежи'),
               '${money(t.covered)} $cur'),
-          _legendLine(_square(AppColors.teal), 'Свободный остаток',
+          _legendLine(_square(AppColors.teal), tr('Свободный остаток'),
               '${money(t.free)} $cur',
               color: t.free < 0 ? AppColors.red : AppColors.ink),
           // Вклады с капитализацией: доход придёт при закрытии.
@@ -492,7 +504,8 @@ class _PassiveCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text('ОПЛАЧИВАЕТСЯ ИЗ ПАССИВА · ${covers.length}',
+                  child: Text(
+                      tr('ОПЛАЧИВАЕТСЯ ИЗ ПАССИВА · {n}', {'n': covers.length}),
                       style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -517,11 +530,15 @@ class _PassiveCard extends StatelessWidget {
   Widget _coveredRow(PaymentRow r, String source) {
     final paid = r.tx != null;
     final badge = paid
-        ? (label: 'Оплачено', fg: AppColors.okFg, bg: AppColors.okBg)
+        ? (label: tr('Оплачено'), fg: AppColors.okFg, bg: AppColors.okBg)
         : r.status == PayStatus.overdue
-            ? (label: 'Просрочено', fg: AppColors.badFg, bg: AppColors.badBg)
+            ? (
+                label: tr('Просрочено'),
+                fg: AppColors.badFg,
+                bg: AppColors.badBg
+              )
             : (
-                label: 'до ${r.payment.due}',
+                label: tr('до {day}', {'day': r.payment.due}),
                 fg: AppColors.warnFg,
                 bg: AppColors.warnBg
               );
@@ -537,7 +554,7 @@ class _PassiveCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 14, color: AppColors.ink)),
-                Text('из «$source»',
+                Text(tr('из «{source}»', {'source': source}),
                     style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
             ),
@@ -552,13 +569,6 @@ class _PassiveCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  static String _sourcesWord(int n) {
-    final m10 = n % 10, m100 = n % 100;
-    if (m10 == 1 && m100 != 11) return 'источник';
-    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'источника';
-    return 'источников';
   }
 }
 
@@ -591,13 +601,13 @@ class _CategoryDonutState extends State<_CategoryDonut> {
           Row(
             children: [
               Expanded(
-                child: Text('Расходы за месяц',
+                child: Text(tr('Расходы за месяц'),
                     style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: AppColors.ink)),
               ),
-              Text('потрачено',
+              Text(tr('потрачено'),
                   style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ],
           ),
@@ -607,13 +617,13 @@ class _CategoryDonutState extends State<_CategoryDonut> {
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Column(
                 children: [
-                  Text('В этом месяце пока пусто',
+                  Text(tr('В этом месяце пока пусто'),
                       style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: AppColors.ink)),
                   const SizedBox(height: 6),
-                  Text('Нажмите «Расход» — сумма и категория, две секунды.',
+                  Text(tr('Нажмите «Расход» — сумма и категория, две секунды.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 13, color: AppColors.muted)),
                 ],
@@ -642,7 +652,7 @@ class _CategoryDonutState extends State<_CategoryDonut> {
                           padding: const EdgeInsets.symmetric(horizontal: 34),
                           child: Text(
                             active == null
-                                ? 'потрачено'
+                                ? tr('потрачено')
                                 : '${active.name} · '
                                     '${(active.amount * 100 / total).round()}%',
                             textAlign: TextAlign.center,
@@ -783,7 +793,7 @@ class _IncomeCard extends StatelessWidget {
     final lines = s.incomes;
     final forecast = s.received + s.expected;
     final maxLine = lines.fold(1, (m, l) => math.max(m, l.amount));
-    final prevName = monthsNom[monthNum(addMonths(monthKey, -1)) - 1];
+    final prevMonth = monthNum(addMonths(monthKey, -1));
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -795,22 +805,22 @@ class _IncomeCard extends StatelessWidget {
             Expanded(
               child: InkWell(
                 onTap: onOpen,
-                child: _cardTitle('Доходы', 'зарплата, разовые, пассивные',
-                    Icons.work_outline),
+                child: _cardTitle(tr('Доходы'),
+                    tr('зарплата, разовые, пассивные'), Icons.work_outline),
               ),
             ),
             TextButton.icon(
               onPressed: onAdd,
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Доход'),
+              label: Text(tr('Доход')),
               style: TextButton.styleFrom(foregroundColor: AppColors.income),
             ),
           ]),
           const SizedBox(height: 12),
           Row(children: [
-            _figure('Получено', '+${money(s.received)} $cur',
+            _figure(tr('Получено'), '+${money(s.received)} $cur',
                 color: AppColors.income),
-            _figure('Ожидается', '${money(s.expected)} $cur',
+            _figure(tr('Ожидается'), '${money(s.expected)} $cur',
                 color: AppColors.muted),
           ]),
           const SizedBox(height: 14),
@@ -827,7 +837,9 @@ class _IncomeCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('Прогноз ${money(forecast)} $cur',
+                child: Text(
+                    tr('Прогноз {amount}',
+                        {'amount': '${money(forecast)} $cur'}),
                     style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ),
               Text(
@@ -840,7 +852,7 @@ class _IncomeCard extends StatelessWidget {
           if (lines.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 14),
-              child: Text('Доходов пока нет — нажмите «+ Доход».',
+              child: Text(tr('Доходов пока нет — нажмите «+ Доход».'),
                   style: TextStyle(fontSize: 13, color: AppColors.muted)),
             ),
           for (final l in lines) ...[
@@ -849,7 +861,9 @@ class _IncomeCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    l.received ? l.title : '${l.title} · ожидается',
+                    l.received
+                        ? l.title
+                        : tr('{title} · ожидается', {'title': l.title}),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -879,8 +893,13 @@ class _IncomeCard extends StatelessWidget {
           Divider(height: 1, color: AppColors.inkA(.07)),
           const SizedBox(height: 10),
           Text(
-            'В ${_prepositional(prevName)}: ${money(s.prevIncome)} $cur · '
-            'ожидаемые деньги не входят в дневной лимит',
+            tr(
+                '{inMonth}: {amount} · '
+                'ожидаемые деньги не входят в дневной лимит',
+                {
+                  'inMonth': _monthsIn[prevMonth - 1],
+                  'amount': '${money(s.prevIncome)} $cur',
+                }),
             style: TextStyle(fontSize: 12, color: AppColors.muted),
           ),
         ],
@@ -888,12 +907,20 @@ class _IncomeCard extends StatelessWidget {
     );
   }
 
-  /// «Январь» → «январе», «Май» → «мае», «Март» → «марте».
-  static String _prepositional(String nom) {
-    final l = nom.toLowerCase();
-    if (l.endsWith('ь') || l.endsWith('й')) {
-      return '${l.substring(0, l.length - 1)}е';
-    }
-    return '$lе';
-  }
+  /// «В январе» … «В декабре» — целыми фразами, в других языках
+  /// предлог и падеж свои.
+  static List<String> get _monthsIn => [
+        tr('В январе'),
+        tr('В феврале'),
+        tr('В марте'),
+        tr('В апреле'),
+        tr('В мае'),
+        tr('В июне'),
+        tr('В июле'),
+        tr('В августе'),
+        tr('В сентябре'),
+        tr('В октябре'),
+        tr('В ноябре'),
+        tr('В декабре'),
+      ];
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Budget</string>
+    <string name="widget_summary_label">Budget: riepilogo del mese</string>
+    <string name="widget_mini_label">Budget: limite giornaliero</string>
+    <string name="widget_summary_description">Riepilogo del mese: limite giornaliero, spese e prossimi pagamenti</string>
+    <string name="widget_mini_description">Limite giornaliero e spese del mese in una riga</string>
+    <string name="widget_open_app">Apri l’app</string>
+</resources>

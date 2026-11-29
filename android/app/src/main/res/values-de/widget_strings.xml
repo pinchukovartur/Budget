@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Budget</string>
+    <string name="widget_summary_label">Budget: Monatsübersicht</string>
+    <string name="widget_mini_label">Budget: Tageslimit</string>
+    <string name="widget_summary_description">Monatsübersicht: Tageslimit, Ausgaben und anstehende Zahlungen</string>
+    <string name="widget_mini_description">Tageslimit und Monatsausgaben in einer Zeile</string>
+    <string name="widget_open_app">Öffne die App</string>
+</resources>

@@ -1,3 +1,5 @@
+import 'package:pinch_l10n/pinch_l10n.dart';
+
 import 'article.dart';
 import 'budget_tx.dart';
 import 'category.dart';
@@ -21,6 +23,7 @@ class BudgetData {
     this.currency = 'RUB',
     this.darkTheme = true,
     this.showTips = true,
+    this.language,
   })  : cats = cats ?? [],
         txs = txs ?? [],
         articles = articles ?? [],
@@ -51,8 +54,16 @@ class BudgetData {
   /// Советы на Главной (включены по умолчанию).
   bool showTips;
 
-  factory BudgetData.initial() =>
-      BudgetData(cats: seedCategories(), articles: seedArticles());
+  /// Язык интерфейса ([L10n.languages]); null — язык устройства.
+  String? language;
+
+  /// Новый бюджет: категории и статьи — на текущем языке, валюта —
+  /// рубль для русского интерфейса, иначе доллар.
+  factory BudgetData.initial() => BudgetData(
+        cats: seedCategories(),
+        articles: seedArticles(),
+        currency: L10n.language.value == 'ru' ? 'RUB' : 'USD',
+      );
 
   factory BudgetData.fromJson(Map<String, dynamic> json) =>
       _migrateSavings(json, BudgetData._fromJson(json));
@@ -95,6 +106,9 @@ class BudgetData {
         currency: json['currency'] as String? ?? 'RUB',
         darkTheme: json['theme'] != 'light',
         showTips: json['showTips'] as bool? ?? true,
+        language: L10n.languages.contains(json['language'])
+            ? json['language'] as String
+            : null,
       );
 
   Map<String, dynamic> toJson() => {
@@ -110,6 +124,7 @@ class BudgetData {
         'currency': currency,
         'theme': darkTheme ? 'dark' : 'light',
         'showTips': showTips,
+        if (language != null) 'language': language,
       };
 
   Category? catByName(String name) {

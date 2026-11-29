@@ -1,3 +1,4 @@
+import 'package:pinch_l10n/pinch_l10n.dart';
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
@@ -6,20 +7,27 @@ import 'widgets.dart';
 /// Разделы приложения. Первые пять — нижняя навигация, остальные открываются
 /// из «Ещё» и возвращаются в него кнопкой «Назад».
 enum AppTab {
-  daily('Расходы'),
+  daily,
 
   /// Свободное место на панели — содержимое ещё не придумано.
-  spare('Скоро'),
-  home('Главная'),
-  income('Доходы'),
-  more('Ещё'),
-  accounts('Счета и накопления'),
-  stats('Статистика'),
-  settings('Настройки');
+  spare,
+  home,
+  income,
+  more,
+  accounts,
+  stats,
+  settings;
 
-  const AppTab(this.title);
-
-  final String title;
+  String get title => switch (this) {
+        daily => tr('Расходы'),
+        spare => tr('Скоро'),
+        home => tr('Главная'),
+        income => tr('Доходы'),
+        more => tr('Ещё'),
+        accounts => tr('Счета и накопления'),
+        stats => tr('Статистика'),
+        settings => tr('Настройки'),
+      };
 
   bool get isSub => index > AppTab.more.index;
 }
@@ -49,7 +57,7 @@ class SectionAppBar extends StatelessWidget {
             if (onBack != null)
               IconButton(
                 onPressed: onBack,
-                tooltip: 'Назад',
+                tooltip: tr('Назад'),
                 icon: Icon(Icons.arrow_back, color: AppColors.ink),
               ),
             Expanded(
@@ -302,7 +310,7 @@ class _AppTabBarState extends State<AppTabBar> {
   Widget _tab(AppTab id, double weight) {
     final badge = widget.badges[id] ?? 0;
     return Semantics(
-      label: id == AppTab.more ? 'Ещё' : id.title,
+      label: id == AppTab.more ? tr('Ещё') : id.title,
       button: true,
       selected: weight > .5,
       child: GestureDetector(

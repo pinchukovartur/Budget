@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Orçamento</string>
+    <string name="widget_summary_label">Orçamento: resumo do mês</string>
+    <string name="widget_mini_label">Orçamento: limite diário</string>
+    <string name="widget_summary_description">Resumo do mês: limite diário, gastos e próximos pagamentos</string>
+    <string name="widget_mini_description">Limite diário e gastos do mês em uma linha</string>
+    <string name="widget_open_app">Abra o app</string>
+</resources>

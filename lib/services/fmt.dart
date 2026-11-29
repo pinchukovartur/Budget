@@ -1,76 +1,85 @@
-/// Форматирование чисел и дат (приложение одноязычное — русский).
+/// Форматирование чисел и дат. Названия месяцев — через tr(): ключ —
+/// русская форма в нужном падеже, переводы — форма своего языка.
 library;
 
-const monthsGen = [
-  'января',
-  'февраля',
-  'марта',
-  'апреля',
-  'мая',
-  'июня',
-  'июля',
-  'августа',
-  'сентября',
-  'октября',
-  'ноября',
-  'декабря',
-];
-const monthsNom = [
-  'Январь',
-  'Февраль',
-  'Март',
-  'Апрель',
-  'Май',
-  'Июнь',
-  'Июль',
-  'Август',
-  'Сентябрь',
-  'Октябрь',
-  'Ноябрь',
-  'Декабрь',
-];
-const monthsShort = [
-  'янв',
-  'фев',
-  'мар',
-  'апр',
-  'май',
-  'июн',
-  'июл',
-  'авг',
-  'сен',
-  'окт',
-  'ноя',
-  'дек',
-];
-const monthsDat = [
-  'январю',
-  'февралю',
-  'марту',
-  'апрелю',
-  'маю',
-  'июню',
-  'июлю',
-  'августу',
-  'сентябрю',
-  'октябрю',
-  'ноябрю',
-  'декабрю',
-];
+import 'package:pinch_l10n/pinch_l10n.dart';
+
+List<String> get monthsGen => [
+      tr('января'),
+      tr('февраля'),
+      tr('марта'),
+      tr('апреля'),
+      tr('мая'),
+      tr('июня'),
+      tr('июля'),
+      tr('августа'),
+      tr('сентября'),
+      tr('октября'),
+      tr('ноября'),
+      tr('декабря'),
+    ];
+List<String> get monthsNom => [
+      tr('Январь'),
+      tr('Февраль'),
+      tr('Март'),
+      tr('Апрель'),
+      tr('Май'),
+      tr('Июнь'),
+      tr('Июль'),
+      tr('Август'),
+      tr('Сентябрь'),
+      tr('Октябрь'),
+      tr('Ноябрь'),
+      tr('Декабрь'),
+    ];
+List<String> get monthsShort => [
+      tr('янв'),
+      tr('фев'),
+      tr('мар'),
+      tr('апр'),
+      tr('май'),
+      tr('июн'),
+      tr('июл'),
+      tr('авг'),
+      tr('сен'),
+      tr('окт'),
+      tr('ноя'),
+      tr('дек'),
+    ];
+List<String> get monthsDat => [
+      tr('январю'),
+      tr('февралю'),
+      tr('марту'),
+      tr('апрелю'),
+      tr('маю'),
+      tr('июню'),
+      tr('июлю'),
+      tr('августу'),
+      tr('сентябрю'),
+      tr('октябрю'),
+      tr('ноябрю'),
+      tr('декабрю'),
+    ];
 
 /// Валюта бюджета. Суммы хранятся числами без валюты, поэтому смена
 /// валюты меняет только подпись, а не пересчитывает суммы.
 enum AppCurrency {
-  byn('BYN', 'BYN', 'Белорусский рубль'),
-  rub('RUB', '₽', 'Российский рубль'),
-  usd('USD', r'$', 'Доллар США'),
-  eur('EUR', '€', 'Евро');
+  byn('BYN', 'BYN'),
+  rub('RUB', '₽'),
+  usd('USD', r'$'),
+  eur('EUR', '€');
 
-  const AppCurrency(this.code, this.symbol, this.title);
+  const AppCurrency(this.code, this.symbol);
 
   final String code;
   final String symbol;
-  final String title;
+
+  String get title => switch (this) {
+        byn => tr('Белорусский рубль'),
+        rub => tr('Российский рубль'),
+        usd => tr('Доллар США'),
+        eur => tr('Евро'),
+      };
 
   static AppCurrency of(String code) =>
       values.firstWhere((c) => c.code == code, orElse: () => rub);
@@ -80,6 +89,14 @@ enum AppCurrency {
 /// поэтому значение глобальное: его выставляет оболочка при загрузке данных
 /// и при смене валюты в настройках.
 String cur = AppCurrency.rub.symbol;
+
+/// Слово-название (месяц, валюта, вид накопления) внутри фразы: строчными,
+/// кроме языков, где такие слова пишутся с заглавной (английский месяц,
+/// немецкое существительное) или регистра нет.
+String inSentence(String word) =>
+    const {'en', 'de', 'ja', 'ko', 'zh', 'zht'}.contains(L10n.language.value)
+        ? word
+        : word.toLowerCase();
 
 /// «12 340» — целое с пробелами между тысячами.
 String money(num n) {
@@ -115,14 +132,16 @@ int daysInMonth(String monthKey) =>
     DateTime(yearNum(monthKey), monthNum(monthKey) + 1, 0).day;
 
 /// «14 ноября 2027».
-String dateLabel(String isoDate) => '${int.parse(isoDate.substring(8, 10))} '
-    '${monthsGen[int.parse(isoDate.substring(5, 7)) - 1]} '
-    '${isoDate.substring(0, 4)}';
+String dateLabel(String isoDate) => tr('{day} {month} {year}', {
+      'day': int.parse(isoDate.substring(8, 10)),
+      'month': monthsGen[int.parse(isoDate.substring(5, 7)) - 1],
+      'year': isoDate.substring(0, 4),
+    });
 
 /// «Сегодня, 16 августа» / «13 августа».
 String dayLabel(String isoDate) {
   final day = int.parse(isoDate.substring(8, 10));
   final month = monthsGen[int.parse(isoDate.substring(5, 7)) - 1];
-  final label = '$day $month';
-  return isoDate == isoToday() ? 'Сегодня, $label' : label;
+  final label = tr('{day} {month}', {'day': day, 'month': month});
+  return isoDate == isoToday() ? tr('Сегодня, {date}', {'date': label}) : label;
 }

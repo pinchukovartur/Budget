@@ -1,3 +1,5 @@
+import 'package:pinch_l10n/pinch_l10n.dart';
+
 import '../data/budget_data.dart';
 import '../data/budget_tx.dart';
 import '../data/passive.dart';
@@ -234,9 +236,9 @@ int autoCredit(BudgetData data, String todayIso, String Function() newId) {
           id: newId(),
           date: date,
           title: row.closing
-              ? '${s.title} · закрытие'
+              ? tr('{title} · закрытие', {'title': s.title})
               : row.payouts.length > 1
-                  ? '${s.title} · ${p.day}-го'
+                  ? tr('{title} · {day}-го', {'title': s.title, 'day': p.day})
                   : s.title,
           cat: '',
           amount: p.amount,

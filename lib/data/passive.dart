@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:pinch_l10n/pinch_l10n.dart';
+
 /// Источник пассивного дохода: депозит, аренда или другое.
 ///
 /// Обычный источник платит каждый месяц в дни [days] (одна или несколько
@@ -181,14 +183,17 @@ int fullMonthsBetween(String fromIso, String toIso) {
 enum PassiveType {
   /// Зарплата, аванс и другой регулярный доход от работы — не пассивный:
   /// не покрывает платежи и не входит в сводку пассивного дохода.
-  salary('Зарплата'),
-  deposit('Депозит'),
-  rent('Аренда'),
-  other('Другое');
+  salary,
+  deposit,
+  rent,
+  other;
 
-  const PassiveType(this.label);
-
-  final String label;
+  String get label => switch (this) {
+        salary => tr('Зарплата'),
+        deposit => tr('Депозит'),
+        rent => tr('Аренда'),
+        other => tr('Другое'),
+      };
 
   static PassiveType of(String name) =>
       values.firstWhere((t) => t.name == name, orElse: () => other);

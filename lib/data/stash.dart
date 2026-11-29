@@ -1,18 +1,27 @@
+import 'package:pinch_l10n/pinch_l10n.dart';
+
 /// Вид накопления.
 enum StashKind {
   /// Копилка на цель: отпуск, техника, ремонт.
-  goal('Копилка', 'на цель: отпуск, техника, ремонт'),
+  goal,
 
   /// Кубышка — подушка на чёрный день.
-  reserve('Кубышка', 'подушка на чёрный день'),
+  reserve,
 
   /// Взнос пополняет вклад из «Доходов».
-  deposit('Депозит', 'взнос пополняет вклад из «Доходов»');
+  deposit;
 
-  const StashKind(this.label, this.hint);
+  String get label => switch (this) {
+        goal => tr('Копилка'),
+        reserve => tr('Кубышка'),
+        deposit => tr('Депозит'),
+      };
 
-  final String label;
-  final String hint;
+  String get hint => switch (this) {
+        goal => tr('на цель: отпуск, техника, ремонт'),
+        reserve => tr('подушка на чёрный день'),
+        deposit => tr('взнос пополняет вклад из «Доходов»'),
+      };
 
   static StashKind of(String name) => StashKind.values
       .firstWhere((k) => k.name == name, orElse: () => StashKind.goal);

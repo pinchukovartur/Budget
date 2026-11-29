@@ -1,3 +1,5 @@
+import 'package:pinch_l10n/pinch_l10n.dart';
+
 /// Категория расходов. Имя — идентификатор: записи ссылаются на категорию
 /// по имени, переименование обновляет и записи (как в прототипе).
 class Category {
@@ -35,16 +37,16 @@ class Category {
 
 /// Стартовый набор категорий из прототипа.
 List<Category> seedCategories() => [
-      Category(name: 'Жильё', color: 0xFF6E5A8C, limit: 22000),
-      Category(name: 'Продукты', color: 0xFF2E6F55, limit: 20000),
-      Category(name: 'Кафе', color: 0xFFB4462F, limit: 8000),
-      Category(name: 'Транспорт', color: 0xFF3A5C86, limit: 7000),
-      Category(name: 'Здоровье', color: 0xFF2F7A7A, limit: 5000),
-      Category(name: 'Подписки', color: 0xFF8C5A6E, limit: 1500),
-      Category(name: 'Одежда', color: 0xFF7A6A4F),
-      Category(name: 'Дом и быт', color: 0xFF4F7A5E),
-      Category(name: 'Развлечения', color: 0xFF8C4F7A),
-      Category(name: 'Прочее', color: 0xFF8A8578, limit: 6000),
+      Category(name: tr('Жильё'), color: 0xFF6E5A8C, limit: 22000),
+      Category(name: tr('Продукты'), color: 0xFF2E6F55, limit: 20000),
+      Category(name: tr('Кафе'), color: 0xFFB4462F, limit: 8000),
+      Category(name: tr('Транспорт'), color: 0xFF3A5C86, limit: 7000),
+      Category(name: tr('Здоровье'), color: 0xFF2F7A7A, limit: 5000),
+      Category(name: tr('Подписки'), color: 0xFF8C5A6E, limit: 1500),
+      Category(name: tr('Одежда'), color: 0xFF7A6A4F),
+      Category(name: tr('Дом и быт'), color: 0xFF4F7A5E),
+      Category(name: tr('Развлечения'), color: 0xFF8C4F7A),
+      Category(name: tr('Прочее'), color: 0xFF8A8578, limit: 6000),
     ];
 
 /// Палитра для новых категорий.

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:pinch_l10n/pinch_l10n.dart';
+
 import '../data/budget_data.dart';
 import '../data/budget_tx.dart';
 import '../data/passive.dart';
@@ -89,13 +91,18 @@ class BackupSummary {
 
   /// «128 записей · 6 платежей · 2 накопления …» построчно.
   List<String> get lines => [
-        'Записей: $txs'
-            '${firstDate != null ? ' (${dateLabel(firstDate!)} — ${dateLabel(lastDate!)})' : ''}',
-        'Ежемесячных платежей: $payments',
-        'Накоплений: $savings',
-        'Запланированных трат: $planned',
-        'Источников дохода: $sources',
-        'Категорий: $cats',
+        firstDate != null
+            ? tr('Записей: {n} ({from} — {to})', {
+                'n': txs,
+                'from': dateLabel(firstDate!),
+                'to': dateLabel(lastDate!),
+              })
+            : tr('Записей: {n}', {'n': txs}),
+        tr('Ежемесячных платежей: {n}', {'n': payments}),
+        tr('Накоплений: {n}', {'n': savings}),
+        tr('Запланированных трат: {n}', {'n': planned}),
+        tr('Источников дохода: {n}', {'n': sources}),
+        tr('Категорий: {n}', {'n': cats}),
       ];
 }
 
@@ -117,47 +124,61 @@ String budgetText(BudgetData data, DateTime now) {
   }
 
   b
-    ..writeln('БЮДЖЕТ — выгрузка от ${dateLabel(today)}, '
-        '${_two(now.hour)}:${_two(now.minute)}')
-    ..writeln('Валюта: ${data.currency}')
-    ..writeln('Плановый доход в месяц: ${m(data.plan)}');
+    ..writeln(tr('БЮДЖЕТ — выгрузка от {date}, {time}', {
+      'date': dateLabel(today),
+      'time': '${_two(now.hour)}:${_two(now.minute)}',
+    }))
+    ..writeln(tr('Валюта: {currency}', {'currency': data.currency}))
+    ..writeln(tr('Плановый доход в месяц: {amount}', {'amount': m(data.plan)}));
 
   if (data.cats.isNotEmpty) {
-    section('Категории');
+    section(tr('Категории'));
     for (final c in data.cats) {
-      b.writeln('• ${c.name}${c.limit > 0 ? ' — лимит ${m(c.limit)}' : ''}');
+      b.writeln(c.limit > 0
+          ? tr('• {name} — лимит {amount}',
+              {'name': c.name, 'amount': m(c.limit)})
+          : '• ${c.name}');
     }
   }
 
   final payments = paymentRows(data, month, today);
   if (payments.isNotEmpty) {
-    section('Ежемесячные платежи · ${monthTitle(month)}');
+    section(tr('Ежемесячные платежи · {month}', {'month': monthTitle(month)}));
     for (final r in payments) {
       final p = r.payment;
       final article = data.articleById(p.articleId)?.name;
       final state = r.paused
-          ? 'пауза'
+          ? tr('пауза')
           : r.tx != null
-              ? 'оплачено ${dateLabel(r.tx!.date)}'
-              : 'до ${p.due}-го';
+              ? tr('оплачено {date}', {'date': dateLabel(r.tx!.date)})
+              : tr('до {day}-го', {'day': p.due});
       b.writeln('• ${p.title} — ${m(r.amount)} · ${[
         if (article != null) article,
         p.cat,
         state
       ].join(' · ')}');
     }
-    b.writeln('Итого: ${m(monthlyTotals(payments).plan)}');
+    b.writeln(
+        tr('Итого: {amount}', {'amount': m(monthlyTotals(payments).plan)}));
   }
 
   final stashes = stashRows(data, month);
   if (stashes.isNotEmpty) {
-    section('Накопления');
+    section(tr('Накопления'));
     for (final r in stashes) {
       final st = r.stash;
-      b.writeln('• ${st.title} (${st.kind.label.toLowerCase()}) — '
-          'накоплено ${m(r.total)}'
-          '${st.goal > 0 ? ' из ${m(st.goal)} (${(r.total * 100 / st.goal).round()}%)' : ''}'
-          '${r.month > 0 ? ' · в этом месяце +${m(r.month)}' : ''}');
+      final total = st.goal > 0
+          ? tr('накоплено {amount} из {goal} ({percent}%)', {
+              'amount': m(r.total),
+              'goal': m(st.goal),
+              'percent': (r.total * 100 / st.goal).round(),
+            })
+          : tr('накоплено {amount}', {'amount': m(r.total)});
+      final thisMonth = r.month > 0
+          ? ' · ${tr('в этом месяце +{amount}', {'amount': m(r.month)})}'
+          : '';
+      b.writeln('• ${st.title} (${inSentence(st.kind.label)}) — '
+          '$total$thisMonth');
     }
   }
 
@@ -166,40 +187,56 @@ String budgetText(BudgetData data, DateTime now) {
       if (s.visibleIn(month)) s
   ];
   if (sources.isNotEmpty) {
-    section('Источники дохода');
+    section(tr('Источники дохода'));
     for (final s in sources) {
       final type = PassiveType.of(s.type).label;
       String inCur(double v) => s.currency == baseCurrency
           ? m(v.round())
           : '${decimalText((v * 100).round() / 100)} ${s.currency}';
-      final pause = s.pausedIn(month) ? ' · пауза' : '';
+      final pause = s.pausedIn(month) ? ' · ${tr('пауза')}' : '';
       if (s.capitalize) {
         // Проценты копятся во вкладе — доход придёт при закрытии.
-        b.writeln('• ${s.title} — $type с капитализацией: ${inCur(s.capital)}'
-            '${s.rate > 0 ? ' под ${decimalText(s.rate)}%' : ''}'
-            '${s.closeDate != null ? ' до ${dateLabel(s.closeDate!)}, доход ${inCur(s.profitAtClose)}' : ''}'
-            '$pause');
+        final rate = s.rate > 0
+            ? ' ${tr('под {rate}%', {'rate': decimalText(s.rate)})}'
+            : '';
+        final close = s.closeDate != null
+            ? ' ${tr('до {date}, доход {amount}', {
+                    'date': dateLabel(s.closeDate!),
+                    'amount': inCur(s.profitAtClose),
+                  })}'
+            : '';
+        b.writeln('• ${s.title} — '
+            '${tr('{type} с капитализацией: {amount}', {
+              'type': type,
+              'amount': inCur(s.capital),
+            })}'
+            '$rate$close$pause');
         continue;
       }
       final amount = s.currency == baseCurrency
           ? m(s.baseAmount)
           : '${inCur(s.amount)} (≈ ${m(s.baseAmount)})';
-      b.writeln('• ${s.title} — $type, $amount в месяц'
-          '${s.days.isNotEmpty ? ' · дни: ${s.days.join(', ')}' : ''}'
-          '$pause');
+      final days = s.days.isNotEmpty
+          ? ' · ${tr('дни: {days}', {'days': s.days.join(', ')})}'
+          : '';
+      b.writeln('• ${s.title} — '
+          '${tr('{type}, {amount} в месяц', {'type': type, 'amount': amount})}'
+          '$days$pause');
     }
   }
 
   final planned = [...data.planned]..sort((a, b) => a.date.compareTo(b.date));
   if (planned.isNotEmpty) {
-    section('Запланированные траты');
+    section(tr('Запланированные траты'));
     for (final p in planned) {
       final rows =
           plannedRows(data, p.monthKey, today).where((r) => r.item.id == p.id);
       final bought = rows.isNotEmpty && rows.first.bought;
       b.writeln('• ${dateLabel(p.date)} — '
           '${p.title}, ${m(p.amount)} · ${p.cat}'
-          '${bought ? ' · куплено за ${m(rows.first.amount)}' : ''}');
+          '${bought ? ' · ${tr('куплено за {amount}', {
+                  'amount': m(rows.first.amount)
+                })}' : ''}');
     }
   }
 
@@ -211,9 +248,12 @@ String budgetText(BudgetData data, DateTime now) {
     final spent = sumOf(txs, income: false);
     final saved = sumSaved(txs);
     section(monthTitle(key));
-    b.writeln('Доход ${m(income)} · расход ${m(spent)}'
-        '${saved > 0 ? ' · отложено ${m(saved)}' : ''}'
-        ' · остаток ${m(income - spent - saved)}');
+    b.writeln([
+      tr('Доход {amount}', {'amount': m(income)}),
+      tr('расход {amount}', {'amount': m(spent)}),
+      if (saved > 0) tr('отложено {amount}', {'amount': m(saved)}),
+      tr('остаток {amount}', {'amount': m(income - spent - saved)}),
+    ].join(' · '));
     String? day;
     for (final t in txs) {
       if (t.date != day) {
@@ -234,7 +274,7 @@ String _sign(BudgetTx t) => t.isIncome ? '+' : '−';
 String _note(BudgetTx t) {
   final parts = <String>[
     if (t.isSaving)
-      'накопление'
+      tr('накопление')
     else if (!t.isIncome && t.cat.isNotEmpty)
       t.cat,
     if (t.isForeign) '${decimalText(t.orig)} ${t.currency}',

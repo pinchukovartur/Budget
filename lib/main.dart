@@ -1,16 +1,49 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:pinch_l10n/pinch_l10n.dart';
 
+import 'l10n/strings.g.dart';
 import 'ui/app_colors.dart';
 import 'ui/shell.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // Язык устройства (английский, если такого нет); выбранный в настройках
+  // применит оболочка, когда прочитает данные.
+  L10n.init(l10nTable);
   runApp(const BudgetApp());
 }
 
-class BudgetApp extends StatelessWidget {
+class BudgetApp extends StatefulWidget {
   const BudgetApp({super.key});
+
+  @override
+  State<BudgetApp> createState() => _BudgetAppState();
+}
+
+class _BudgetAppState extends State<BudgetApp> {
+  @override
+  void initState() {
+    super.initState();
+    L10n.language.addListener(_relabel);
+  }
+
+  @override
+  void dispose() {
+    L10n.language.removeListener(_relabel);
+    super.dispose();
+  }
+
+  /// Смена языка: перестроить всё дерево — tr() вызываются в build().
+  void _relabel() {
+    void rebuild(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(rebuild);
+    }
+
+    setState(() {});
+    (context as Element).visitChildren(rebuild);
+  }
 
   ThemeData _theme(Palette p) {
     final dark = p.brightness == Brightness.dark;
@@ -54,7 +87,8 @@ class BudgetApp extends StatelessWidget {
       builder: (context, dark, _) {
         final p = dark ? darkPalette : lightPalette;
         return MaterialApp(
-          title: 'Бюджет',
+          title: tr('Бюджет'),
+          locale: L10n.localeOf(L10n.language.value),
           debugShowCheckedModeBanner: false,
           theme: _theme(p),
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(

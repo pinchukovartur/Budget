@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:pinch_l10n/pinch_l10n.dart';
 
 import '../data/budget_data.dart';
 import '../data/category.dart';
 import '../services/fmt.dart';
 import 'app_colors.dart';
+import 'language_sheet.dart';
 import 'widgets.dart';
 
 /// «Настройки»: плановый доход, категории с лимитами, прочее.
@@ -20,6 +22,7 @@ class SettingsScreen extends StatelessWidget {
     required this.onToggleTheme,
     required this.onAddWidget,
     required this.onOpenCurrency,
+    required this.onOpenLanguage,
     required this.onReset,
     required this.onBackupSave,
     required this.onBackupRestore,
@@ -38,6 +41,7 @@ class SettingsScreen extends StatelessWidget {
   final VoidCallback onToggleTheme;
   final VoidCallback onAddWidget;
   final VoidCallback onOpenCurrency;
+  final VoidCallback onOpenLanguage;
   final VoidCallback onReset;
   final VoidCallback onBackupSave;
   final VoidCallback onBackupRestore;
@@ -59,7 +63,7 @@ class SettingsScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text('Плановый доход в месяц',
+                      child: Text(tr('Плановый доход в месяц'),
                           style: TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w500,
@@ -80,13 +84,13 @@ class SettingsScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text('Начало месяца',
+                      child: Text(tr('Начало месяца'),
                           style: TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w500,
                               color: AppColors.ink)),
                     ),
-                    Text('1 числа',
+                    Text(tr('1 числа'),
                         style: TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w500,
@@ -99,7 +103,7 @@ class SettingsScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text('Валюта',
+                      child: Text(tr('Валюта'),
                           style: TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w500,
@@ -107,7 +111,28 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     Text(
                         '${AppCurrency.of(data.currency).symbol} '
-                        '${AppCurrency.of(data.currency).title.toLowerCase()}',
+                        '${inSentence(AppCurrency.of(data.currency).title)}',
+                        style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.muted)),
+                    const SizedBox(width: 8),
+                    _chevron(),
+                  ],
+                ),
+              ),
+              _row(
+                onTap: onOpenLanguage,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(tr('Язык'),
+                          style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.ink)),
+                    ),
+                    Text(languageLabel(data.language),
                         style: TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w500,
@@ -126,12 +151,12 @@ class SettingsScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text('Категории',
+            Text(tr('Категории'),
                 style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: AppColors.ink)),
-            Text('потрачено · лимит',
+            Text(tr('потрачено · лимит'),
                 style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
@@ -171,8 +196,9 @@ class SettingsScreen extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               c.limit > 0
-                                  ? 'лимит ${money(c.limit)} $cur'
-                                  : 'без лимита',
+                                  ? tr('лимит {amount}',
+                                      {'amount': '${money(c.limit)} $cur'})
+                                  : tr('без лимита'),
                               style: TextStyle(
                                   fontSize: 12, color: AppColors.muted),
                             ),
@@ -210,7 +236,7 @@ class SettingsScreen extends StatelessWidget {
                               color: AppColors.secondary)),
                     ),
                     const SizedBox(width: 11),
-                    Text('Добавить категорию',
+                    Text(tr('Добавить категорию'),
                         style: TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w500,
@@ -224,7 +250,7 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-          child: Text('Данные',
+          child: Text(tr('Данные'),
               style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -237,17 +263,20 @@ class SettingsScreen extends StatelessWidget {
             children: [
               _actionRow(
                   Icons.save_alt,
-                  'Сохранить резервную копию',
-                  'JSON в «Загрузки» — для переноса и восстановления',
+                  tr('Сохранить резервную копию'),
+                  tr('JSON в «Загрузки» — для переноса и восстановления'),
                   onBackupSave,
                   divider: true),
-              _actionRow(Icons.settings_backup_restore, 'Восстановить из копии',
-                  'Заменит все текущие данные', onBackupRestore,
+              _actionRow(
+                  Icons.settings_backup_restore,
+                  tr('Восстановить из копии'),
+                  tr('Заменит все текущие данные'),
+                  onBackupRestore,
                   divider: true),
               _actionRow(
                   Icons.description_outlined,
-                  'Экспорт в TXT',
-                  'Читаемая выгрузка: платежи, накопления, все записи',
+                  tr('Экспорт в TXT'),
+                  tr('Читаемая выгрузка: платежи, накопления, все записи'),
                   onExportText),
             ],
           ),
@@ -267,12 +296,12 @@ class SettingsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Виджет на рабочий стол',
+                          Text(tr('Виджет на рабочий стол'),
                               style: TextStyle(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.w500,
                                   color: AppColors.ink)),
-                          Text('Дневной лимит, траты и платежи',
+                          Text(tr('Дневной лимит, траты и платежи'),
                               style: TextStyle(
                                   fontSize: 12.5, color: AppColors.muted)),
                         ],
@@ -288,7 +317,7 @@ class SettingsScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text('Тёмная тема',
+                      child: Text(tr('Тёмная тема'),
                           style: TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w500,
@@ -304,7 +333,7 @@ class SettingsScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text('Напоминание записать траты',
+                      child: Text(tr('Напоминание записать траты'),
                           style: TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w500,
@@ -323,12 +352,12 @@ class SettingsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Советы на Главной',
+                          Text(tr('Советы на Главной'),
                               style: TextStyle(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.w500,
                                   color: AppColors.ink)),
-                          Text('Подсказки по накоплениям и бюджету',
+                          Text(tr('Подсказки по накоплениям и бюджету'),
                               style: TextStyle(
                                   fontSize: 12.5, color: AppColors.muted)),
                         ],
@@ -343,7 +372,7 @@ class SettingsScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text('Сбросить все данные',
+                      child: Text(tr('Сбросить все данные'),
                           style: TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w500,

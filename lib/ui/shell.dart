@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pinch_l10n/pinch_l10n.dart';
 
 import '../data/article.dart';
 import '../data/budget_data.dart';
@@ -23,6 +24,7 @@ import '../services/tips.dart';
 import '../services/widget_summary.dart';
 import 'analytics_screen.dart';
 import 'app_colors.dart';
+import 'language_sheet.dart';
 import 'history_screen.dart';
 import 'income_screen.dart';
 import 'home_screen.dart';
@@ -78,18 +80,25 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  /// Категория по умолчанию: «Продукты» — по старому русскому имени
+  /// в сохранённых данных или по переведённому, иначе первая.
+  String _defaultCat(BudgetData d) {
+    final c = d.catByName('Продукты') ?? // l10n-ignore
+        d.catByName(tr('Продукты'));
+    return c?.name ?? (d.cats.isEmpty ? '' : d.cats.first.name);
+  }
+
   Future<void> _init() async {
     final store = await Store.open();
     final data = await store.load();
     if (!mounted) return;
     cur = AppCurrency.of(data.currency).symbol;
     themeDark.value = data.darkTheme;
+    L10n.setLanguage(data.language);
     setState(() {
       _store = store;
       _data = data;
-      _selectedCat = data.catByName('Продукты') != null
-          ? 'Продукты'
-          : (data.cats.isEmpty ? '' : data.cats.first.name);
+      _selectedCat = _defaultCat(data);
     });
     await _autoCredit();
 
@@ -247,13 +256,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       _data!.txs.removeWhere((t) => t.id == existing!.id);
       await _persist();
       setState(() {});
-      _toast('Запись удалена');
+      _toast(tr('Запись удалена'));
       return;
     }
 
     final title = result.title.isNotEmpty
         ? result.title
-        : (result.isIncome ? 'Приход' : result.cat);
+        : (result.isIncome ? tr('Приход') : result.cat);
     if (existing != null) {
       final i = _data!.txs.indexWhere((t) => t.id == existing.id);
       _data!.txs[i] = existing.copyWith(
@@ -268,7 +277,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       );
       await _persist();
       setState(() {});
-      _toast('Запись обновлена');
+      _toast(tr('Запись обновлена'));
     } else {
       _data!.txs.add(BudgetTx(
         id: _newId(),
@@ -284,7 +293,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       ));
       await _persist();
       setState(() {});
-      _toast('Добавлено ${money(result.amount)} $cur');
+      _toast(
+          tr('Добавлено {amount}', {'amount': '${money(result.amount)} $cur'}));
     }
   }
 
@@ -322,7 +332,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
     if (result.action == CatSheetAction.delete) {
       // Траты удалённой категории переносятся в «Прочее».
-      final fallback = _data!.catByName('Прочее')?.name ??
+      final fallback = (_data!.catByName('Прочее') ?? // l10n-ignore
+                  _data!.catByName(tr('Прочее')))
+              ?.name ??
           (_data!.cats.firstWhere((c) => c.name != existing!.name,
               orElse: () => existing!)).name;
       _data!.cats.removeWhere((c) => c.name == existing!.name);
@@ -336,7 +348,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       }
       await _persist();
       setState(() {});
-      _toast('Категория удалена, траты перенесены в «Прочее»');
+      _toast(tr('Категория удалена, траты перенесены в «{other}»',
+          {'other': fallback}));
       return null;
     }
 
@@ -347,7 +360,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       _selectedCat = cat.name;
       await _persist();
       setState(() {});
-      _toast('Категория добавлена');
+      _toast(tr('Категория добавлена'));
       return cat;
     }
 
@@ -366,7 +379,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     }
     await _persist();
     setState(() {});
-    _toast('Сохранено');
+    _toast(tr('Сохранено'));
     return existing;
   }
 
@@ -384,7 +397,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     _data!.plan = plan;
     await _persist();
     setState(() {});
-    _toast('Доход обновлён');
+    _toast(tr('Доход обновлён'));
   }
 
   Future<void> _openCurrencySheet() async {
@@ -397,7 +410,19 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     cur = picked.symbol;
     await _persist();
     setState(() {});
-    _toast('Валюта: ${picked.title}');
+    _toast(tr('Валюта: {currency}', {'currency': picked.title}));
+  }
+
+  Future<void> _openLanguageSheet() async {
+    final picked = await showAppSheet<String>(
+      context,
+      LanguageSheet(selected: _data!.language),
+    );
+    if (picked == null) return;
+    _data!.language = picked.isEmpty ? null : picked;
+    L10n.setLanguage(_data!.language);
+    await _persist();
+    setState(() {});
   }
 
   Future<void> _toggleTheme() async {
@@ -425,24 +450,24 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.sheet,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: Text('Сбросить все данные?',
+        title: Text(tr('Сбросить все данные?'),
             style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w600,
                 color: AppColors.ink)),
         content: Text(
-            'Все записи и категории вернутся к начальному состоянию. '
-            'Действие необратимо.',
+            tr('Все записи и категории вернутся к начальному состоянию. '
+                'Действие необратимо.'),
             style: TextStyle(
                 fontSize: 14, height: 1.5, color: AppColors.secondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('Отмена', style: TextStyle(color: AppColors.ink)),
+            child: Text(tr('Отмена'), style: TextStyle(color: AppColors.ink)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text('Сбросить', style: TextStyle(color: AppColors.red)),
+            child: Text(tr('Сбросить'), style: TextStyle(color: AppColors.red)),
           ),
         ],
       ),
@@ -451,11 +476,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     // Валюта — настройка, а не данные: при сбросе сохраняется.
     _data = BudgetData.initial()..currency = _data!.currency;
     _monthKey = monthKeyOf(isoToday());
-    _selectedCat = 'Продукты';
+    _selectedCat = _defaultCat(_data!);
     _search.clear();
     await _persist();
     setState(() {});
-    _toast('Данные сброшены');
+    _toast(tr('Данные сброшены'));
   }
 
   // ---------- Резервная копия и экспорт ----------
@@ -465,9 +490,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     try {
       final path = await BackupIo.save(fileName, content, mime);
       if (!mounted) return;
-      await _info(title, 'Файл сохранён:\n$path');
+      await _info(title, tr('Файл сохранён:\n{path}', {'path': path}));
     } catch (e) {
-      if (mounted) _toast('Не удалось сохранить файл');
+      if (mounted) _toast(tr('Не удалось сохранить файл'));
     }
   }
 
@@ -475,49 +500,51 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       exportFileName(DateTime.now(), 'json'),
       backupJson(_data!, DateTime.now()),
       'application/json',
-      'Копия сохранена');
+      tr('Копия сохранена'));
 
   Future<void> _exportText() => _saveExport(
       exportFileName(DateTime.now(), 'txt', kind: 'export'),
       budgetText(_data!, DateTime.now()),
       'text/plain',
-      'Выгрузка готова');
+      tr('Выгрузка готова'));
 
   Future<void> _backupRestore() async {
     String? text;
     try {
       text = await BackupIo.pickJson();
     } catch (_) {
-      _toast('Не удалось прочитать файл');
+      _toast(tr('Не удалось прочитать файл'));
       return;
     }
     if (text == null || !mounted) return;
     final restored = parseBackup(text);
     if (restored == null) {
-      await _info('Это не копия бюджета',
-          'Выберите файл budget_backup_….json, сохранённый этим приложением.');
+      await _info(
+          tr('Это не копия бюджета'),
+          tr('Выберите файл budget_backup_….json, сохранённый этим '
+              'приложением.'));
       return;
     }
     final summary = BackupSummary(restored);
     final ok = await _confirm(
-      'Восстановить из копии?',
-      '${summary.lines.join('\n')}\n\n'
-          'Все текущие данные будут заменены содержимым копии. '
+      tr('Восстановить из копии?'),
+      tr(
+          '{summary}\n\nВсе текущие данные будут заменены содержимым копии. '
           'Сначала можно сохранить копию текущих.',
-      'Восстановить',
+          {'summary': summary.lines.join('\n')}),
+      tr('Восстановить'),
     );
     if (ok != true) return;
     _data = restored;
     cur = AppCurrency.of(restored.currency).symbol;
     themeDark.value = restored.darkTheme;
+    L10n.setLanguage(restored.language);
     _monthKey = monthKeyOf(isoToday());
-    _selectedCat = restored.catByName('Продукты') != null
-        ? 'Продукты'
-        : (restored.cats.isEmpty ? '' : restored.cats.first.name);
+    _selectedCat = _defaultCat(restored);
     _search.clear();
     await _persist();
     setState(() {});
-    _toast('Данные восстановлены');
+    _toast(tr('Данные восстановлены'));
     await _autoCredit();
   }
 
@@ -562,7 +589,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: Text('Отмена', style: TextStyle(color: AppColors.ink)),
+              child: Text(tr('Отмена'), style: TextStyle(color: AppColors.ink)),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
@@ -603,17 +630,19 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           amount: result.amount,
           paymentId: p.id,
         ));
-        msg = '«${p.title}» оплачено: ${money(result.amount)} $cur';
+        msg = tr('«{title}» оплачено: {amount}',
+            {'title': p.title, 'amount': '${money(result.amount)} $cur'});
       case PayAction.unpay:
         _data!.txs.removeWhere((t) => t.id == row.tx!.id);
-        msg = 'Оплата отменена';
+        msg = tr('Оплата отменена');
       case PayAction.pause:
         if (row.paused) {
           p.pausedFrom = null;
-          msg = 'Платёж возобновлён';
+          msg = tr('Платёж возобновлён');
         } else {
           p.pausedFrom = _mk;
-          msg = 'Платёж приостановлен с ${monthsGen[monthNum(_mk) - 1]}';
+          msg = tr('Платёж приостановлен с {month}',
+              {'month': monthsGen[monthNum(_mk) - 1]});
         }
       case PayAction.delete:
         // С первого месяца — удаляем шаблон целиком, иначе обрезаем
@@ -623,7 +652,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         } else {
           p.endMonth = _mk;
         }
-        msg = '«${p.title}» удалён с ${monthsGen[monthNum(_mk) - 1]}';
+        msg = tr('«{title}» удалён с {month}',
+            {'title': p.title, 'month': monthsGen[monthNum(_mk) - 1]});
     }
     await _persist();
     setState(() {});
@@ -659,7 +689,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       }
       await _persist();
       setState(() {});
-      _toast('Платёж сохранён');
+      _toast(tr('Платёж сохранён'));
       return;
     }
     _data!.payments.add(Payment(
@@ -675,8 +705,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     ));
     await _persist();
     setState(() {});
-    _toast('«${draft.title}» добавлен'
-        '${draft.repeat ? ' — будет повторяться' : ''}');
+    _toast(draft.repeat
+        ? tr('«{title}» добавлен — будет повторяться', {'title': draft.title})
+        : tr('«{title}» добавлен', {'title': draft.title}));
   }
 
   // ---------- Накопления ----------
@@ -714,7 +745,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         existing!.archived = true;
         await _persist();
         setState(() {});
-        _toast('«${existing.title}» удалено');
+        _toast(tr('«{title}» удалено', {'title': existing.title}));
         return;
       case StashSheetAction.save:
         if (existing != null) {
@@ -735,8 +766,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         await _persist();
         setState(() {});
         _toast(existing != null
-            ? 'Накопление сохранено'
-            : 'Накопление «${result.title}» добавлено');
+            ? tr('Накопление сохранено')
+            : tr('Накопление «{title}» добавлено', {'title': result.title}));
     }
   }
 
@@ -766,15 +797,20 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           topUpDeposit(deposit, result.amount);
         }
         msg = deposit != null && result.toCapital
-            ? '«${deposit.title}» пополнен на ${money(result.amount)} $cur'
-            : 'В «${s.title}» отложено ${money(result.amount)} $cur';
+            ? tr('«{title}» пополнен на {amount}', {
+                'title': deposit.title,
+                'amount': '${money(result.amount)} $cur'
+              })
+            : tr('В «{title}» отложено {amount}',
+                {'title': s.title, 'amount': '${money(result.amount)} $cur'});
       case StashAction.undo:
         final t = result.tx!;
         _data!.txs.removeWhere((x) => x.id == t.id);
         if (deposit != null && t.toCapital) {
           topUpDeposit(deposit, t.amount, sign: -1);
         }
-        msg = 'Взнос ${money(t.amount)} $cur отменён';
+        msg =
+            tr('Взнос {amount} отменён', {'amount': '${money(t.amount)} $cur'});
     }
     await _persist();
     setState(() {});
@@ -825,7 +861,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         ..amount = draft.amount
         ..cat = draft.cat
         ..date = draft.date;
-      _toast('Сохранено');
+      _toast(tr('Сохранено'));
     } else {
       _data!.planned.add(PlannedExpense(
         id: _newId(),
@@ -834,7 +870,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         cat: draft.cat,
         date: draft.date,
       ));
-      _toast('«${draft.title}» запланировано на ${dateLabel(draft.date)}');
+      _toast(tr('«{title}» запланировано на {date}',
+          {'title': draft.title, 'date': dateLabel(draft.date)}));
     }
     // Трату могли запланировать на другой месяц — показываем его.
     _monthKey = monthKeyOf(draft.date).compareTo(_maxMonth) <= 0
@@ -866,19 +903,21 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           amount: result.amount,
           plannedId: item.id,
         ));
-        msg = '«${item.title}» куплено: ${money(result.amount)} $cur';
+        msg = tr('«{title}» куплено: {amount}',
+            {'title': item.title, 'amount': '${money(result.amount)} $cur'});
       case PlannedAction.unbuy:
         _data!.txs.removeWhere((t) => t.id == row.tx!.id);
-        msg = 'Покупка отменена';
+        msg = tr('Покупка отменена');
       case PlannedAction.postpone:
         final next = addMonths(item.monthKey, 1);
         final day =
             int.parse(item.date.substring(8, 10)).clamp(1, daysInMonth(next));
         item.date = '$next-${day.toString().padLeft(2, '0')}';
-        msg = '«${item.title}» перенесено на ${dateLabel(item.date)}';
+        msg = tr('«{title}» перенесено на {date}',
+            {'title': item.title, 'date': dateLabel(item.date)});
       case PlannedAction.delete:
         _data!.planned.removeWhere((p) => p.id == item.id);
-        msg = '«${item.title}» удалено из плана';
+        msg = tr('«{title}» удалено из плана', {'title': item.title});
     }
     await _persist();
     setState(() {});
@@ -901,7 +940,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       existing!.archived = true;
       await _persist();
       setState(() {});
-      _toast('Статья «${existing.name}» в архиве. Платежи сохранены.');
+      _toast(tr('Статья «{name}» в архиве. Платежи сохранены.',
+          {'name': existing.name}));
       return;
     }
     if (existing == null) {
@@ -922,8 +962,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     await _persist();
     setState(() {});
     _toast(existing == null
-        ? 'Статья «${result.name}» создана'
-        : 'Статья сохранена');
+        ? tr('Статья «{name}» создана', {'name': result.name})
+        : tr('Статья сохранена'));
   }
 
   // ---------- Пассивный доход ----------
@@ -936,9 +976,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     final p = row.pending
         .firstWhere((p) => p.day == day, orElse: () => row.pending.first);
     final title = s.capitalize
-        ? '${s.title} · закрытие'
+        ? tr('{title} · закрытие', {'title': s.title})
         : row.payouts.length > 1
-            ? '${s.title} · ${p.day}-го'
+            ? tr('{title} · {day}-го', {'title': s.title, 'day': p.day})
             : s.title;
     final date = row.payoutDate(p);
     final today = isoToday();
@@ -990,11 +1030,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           s.endMonth = _mk;
         }
         _unlinkPayments(s.id);
-        msg = '«${s.title}» удалён';
+        msg = tr('«{title}» удалён', {'title': s.title});
       case PassiveAction.unconfirm:
         final last = row!.txs.last;
         _data!.txs.removeWhere((t) => t.id == last.id);
-        msg = 'Отменено: «${last.title}»';
+        msg = tr('Отменено: «{title}»', {'title': last.title});
       case PassiveAction.save:
         final d = result.draft!;
         final s = existing ??
@@ -1026,7 +1066,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         // месяца (уже записанные выплаты не задваиваются).
         s.paidThrough = null;
         if (existing == null) _data!.passive.add(s);
-        msg = '«${s.title}» сохранён';
+        msg = tr('«{title}» сохранён', {'title': s.title});
         if (existing == null && d.fromBudget) _recordOpening(s);
     }
     await _persist();
@@ -1149,10 +1189,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           AppTab.spare => const SizedBox.expand(),
           AppTab.more => MoreScreen(
               onTab: _openTab,
-              subtitles: const {
-                AppTab.accounts: 'наличные, накопительные счета',
-                AppTab.stats: 'сравнение месяцев, категории',
-                AppTab.settings: 'категории, лимиты, плановый доход',
+              subtitles: {
+                AppTab.accounts: tr('наличные, накопительные счета'),
+                AppTab.stats: tr('сравнение месяцев, категории'),
+                AppTab.settings: tr('категории, лимиты, плановый доход'),
               },
             ),
           AppTab.income => IncomeScreen(
@@ -1174,10 +1214,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                   if (p.isSalary) p.id,
               },
             ),
-          AppTab.accounts => const PlaceholderScreen(
+          AppTab.accounts => PlaceholderScreen(
               icon: Icons.savings_outlined,
-              title: 'Счета и накопления',
-              text: 'Наличные и накопительные счета. Раздел в разработке.',
+              title: tr('Счета и накопления'),
+              text: tr('Наличные и накопительные счета. Раздел в разработке.'),
             ),
           AppTab.stats => AnalyticsScreen(
               data: data,
@@ -1204,10 +1244,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               onToggleTheme: _toggleTheme,
               onAddWidget: () async {
                 if (!await HomeWidget.pin()) {
-                  _toast('Долгое нажатие на рабочем столе → Виджеты → Бюджет');
+                  _toast(
+                      tr('Долгое нажатие на рабочем столе → Виджеты → Бюджет'));
                 }
               },
               onOpenCurrency: _openCurrencySheet,
+              onOpenLanguage: _openLanguageSheet,
               onReset: _resetAll,
               onBackupSave: _backupSave,
               onBackupRestore: _backupRestore,
@@ -1243,12 +1285,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
     final fab = switch (_tab) {
       AppTab.daily => switch (_spendMode) {
-          SpendMode.daily => ('Расход', () => _openTxSheet()),
-          SpendMode.monthly => ('Платёж', () => _openPaymentSheet('')),
-          SpendMode.planned => ('План', () => _openPlannedSheet()),
+          SpendMode.daily => (tr('Расход'), () => _openTxSheet()),
+          SpendMode.monthly => (tr('Платёж'), () => _openPaymentSheet('')),
+          SpendMode.planned => (tr('План'), () => _openPlannedSheet()),
         },
-      AppTab.home => ('Расход', () => _openTxSheet()),
-      AppTab.income => ('Доход', () => _openTxSheet(income: true)),
+      AppTab.home => (tr('Расход'), () => _openTxSheet()),
+      AppTab.income => (tr('Доход'), () => _openTxSheet(income: true)),
       _ => null,
     };
     final overdue = overdueCount(paymentRows(data, monthKeyOf(today), today));

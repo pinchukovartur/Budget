@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pinch_l10n/pinch_l10n.dart';
 
 import '../data/budget_data.dart';
 import '../services/budget_math.dart';
@@ -44,10 +45,10 @@ class AnalyticsScreen extends StatelessWidget {
     }
     final avg = (total / bars.length).round();
 
-    final insightTitle = insight?.title ?? 'Данных пока мало';
+    final insightTitle = insight?.title ?? tr('Данных пока мало');
     final insightBody = insight?.body ??
-        'Запишите траты за пару недель — покажу, что выросло и где можно '
-            'поджаться.';
+        tr('Запишите траты за пару недель — покажу, что выросло и где можно '
+            'поджаться.');
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -62,12 +63,14 @@ class AnalyticsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
                 children: [
-                  Text('Расход по месяцам',
+                  Text(tr('Расход по месяцам'),
                       style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: AppColors.muted)),
-                  Text('в среднем ${money(avg)} $cur',
+                  Text(
+                      tr('в среднем {amount}',
+                          {'amount': '${money(avg)} $cur'}),
                       style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -86,7 +89,9 @@ class AnalyticsScreen extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            Text('${money((b.value / 1000).round())}к',
+                            Text(
+                                tr('{n}к',
+                                    {'n': money((b.value / 1000).round())}),
                                 style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
@@ -160,7 +165,7 @@ class AnalyticsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        Text('Куда ушли деньги',
+        Text(tr('Куда ушли деньги'),
             style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,

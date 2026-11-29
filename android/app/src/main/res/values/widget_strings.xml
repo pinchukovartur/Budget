@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_summary_description">Сводка месяца: дневной лимит, траты и ближайшие платежи</string>
-    <string name="widget_mini_description">Дневной лимит и траты за месяц — одной строкой</string>
+    <string name="app_name">Budget</string>
+    <string name="widget_summary_label">Budget: monthly summary</string>
+    <string name="widget_mini_label">Budget: daily limit</string>
+    <string name="widget_summary_description">Monthly summary: daily limit, spending and upcoming payments</string>
+    <string name="widget_mini_description">Daily limit and monthly spending in one line</string>
+    <string name="widget_open_app">Open the app</string>
 </resources>
