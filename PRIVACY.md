@@ -1,6 +1,6 @@
 # Бюджет (Budget) — Privacy Policy
 
-_Last updated: 6 November 2026 · Applies to the Android app `com.pinchukov.budget`_
+_Last updated: 29 November 2026 · Applies to the Android app `com.pinchukov.budget`_
 
 Published page: https://pinchukovartur.github.io/Budget/privacy-policy.html
 
@@ -25,7 +25,16 @@ folder):
 - monthly payments and their groups, with amounts, due days and payment marks;
 - income sources you add: salary and advance, deposits (amount, interest rate,
   bank name, opening and closing dates), rent, cashback and others;
-- your settings: budget currency, planned monthly income, light or dark theme.
+- savings: piggy banks for goals, rainy-day funds and deposit top-ups, with
+  goals and contributions;
+- planned purchases: title, amount, category and date;
+- your settings: budget currency, planned monthly income, interface language,
+  light or dark theme, whether tips are shown.
+
+For the home screen widgets, the app also keeps a short summary of the current
+month in its private storage — daily limit, amount spent and up to three
+upcoming payments (title and amount) — so the widget can show it. It is removed
+when you uninstall the app.
 
 This data never leaves the app and is not sent to the developer or anyone else.
 The app does not ask for your name, email, phone number, bank card or account
@@ -39,6 +48,21 @@ you reinstall the app or set up a new phone. This backup is performed by Android
 and Google under your account settings; the developer has no access to it. You
 can turn it off in Android Settings → Google → Backup.
 
+### Backup files and export
+
+The app creates files outside its private storage only when you ask it to:
+
+- Backup (Settings → Data) saves all app data as a JSON file to the Downloads
+  folder of your device.
+- Export to TXT saves your history as a readable text file to Downloads.
+- Restore from backup opens the Android file picker; the app reads only the file
+  you choose.
+
+These files stay on your device. The app does not send them anywhere; what
+happens to them next — copying, sharing, uploading to cloud storage or to an AI
+assistant — is up to you. They contain your budget data, so keep them safe.
+Uninstalling the app does not delete them; delete them from Downloads yourself.
+
 ### Network access and third parties
 
 None. The app works fully offline, makes no network requests and shares no data
@@ -48,8 +72,9 @@ with any third party.
 
 - It contains no analytics, crash reporting, tracking or advertising SDKs.
 - It does not use the Android advertising ID (AAID).
-- It does not access your contacts, location, camera, microphone, photos, files,
-  SMS or any other personal information.
+- It does not access your contacts, location, camera, microphone, photos, SMS or
+  any other personal information, and reads no files except a backup file you
+  pick yourself.
 - It does not create user accounts and asks for no registration.
 - It does not connect to banks or payment services and does not read bank
   notifications.
@@ -65,7 +90,7 @@ from anyone, it collects none from children either.
 Any entry, category, payment or income source can be deleted inside the app.
 To remove everything at once, use Settings → "Reset all data" in the app, or
 Android Settings → Apps → Бюджет → Storage → Clear data. Uninstalling the app
-deletes all of its data from the device.
+deletes all of its data from the device. Backup and export files you saved to Downloads are not deleted with the app.
 
 ### Permissions
 
@@ -104,7 +129,15 @@ Questions about this policy: pinchukovartur@gmail.com
 - ежемесячные платежи и их группы: суммы, дни оплаты и отметки об оплате;
 - источники дохода, которые вы добавили: зарплата и аванс, вклады (сумма,
   ставка, название банка, даты открытия и закрытия), аренда, кешбэк и другие;
-- настройки: валюта бюджета, плановый доход в месяц, светлая или тёмная тема.
+- накопления: копилки на цель, кубышки и пополнения вкладов — цели и взносы;
+- запланированные покупки: название, сумма, категория и дата;
+- настройки: валюта бюджета, плановый доход в месяц, язык интерфейса, светлая
+  или тёмная тема, показ советов.
+
+Для виджетов на рабочем столе приложение также хранит в своём приватном
+хранилище короткую сводку текущего месяца — дневной лимит, сумму трат и до трёх
+ближайших платежей (название и сумма), — чтобы виджет мог её показать. Она
+удаляется вместе с приложением.
 
 Эти данные не покидают приложение и не передаются ни разработчику, ни кому-либо
 ещё. Приложение не спрашивает имя, почту, телефон, номера банковских карт и
@@ -119,6 +152,23 @@ Questions about this policy: pinchukovartur@gmail.com
 аккаунта; у разработчика доступа к копии нет. Отключить его можно в Настройках
 Android → Google → Резервное копирование.
 
+### Файлы резервной копии и выгрузки
+
+Файлы вне своего приватного хранилища приложение создаёт только по вашей
+команде:
+
+- Резервная копия (Настройки → Данные) сохраняет все данные приложения
+  JSON-файлом в папку «Загрузки» устройства.
+- Выгрузка в TXT сохраняет историю читаемым текстовым файлом в «Загрузки».
+- Восстановление из копии открывает системный выбор файла Android; приложение
+  читает только выбранный вами файл.
+
+Эти файлы остаются на вашем устройстве. Приложение никуда их не отправляет; что
+с ними делать дальше — копировать, пересылать, загружать в облако или
+ИИ-ассистенту — решаете вы. В них ваши данные бюджета, поэтому храните их
+аккуратно. При удалении приложения они не удаляются — удалите их из «Загрузок»
+сами.
+
 ### Доступ к сети и третьи лица
 
 Нет. Приложение полностью работает без интернета, не выполняет сетевых запросов
@@ -128,8 +178,9 @@ Android → Google → Резервное копирование.
 
 - Не содержит SDK аналитики, сбора сбоев, отслеживания или рекламы.
 - Не использует рекламный идентификатор Android (AAID).
-- Не обращается к контактам, местоположению, камере, микрофону, фотографиям,
-  файлам, SMS и любой другой личной информации.
+- Не обращается к контактам, местоположению, камере, микрофону, фотографиям, SMS
+  и любой другой личной информации и не читает файлы, кроме файла резервной
+  копии, который вы выбрали сами.
 - Не создаёт учётных записей и не просит регистрации.
 - Не подключается к банкам и платёжным сервисам и не читает банковские
   уведомления.
@@ -145,7 +196,7 @@ Android → Google → Резервное копирование.
 Любую запись, категорию, платёж или источник дохода можно удалить в самом
 приложении. Чтобы удалить всё сразу, используйте в приложении Настройки →
 «Сбросить все данные» или Настройки Android → Приложения → Бюджет → Хранилище →
-Очистить данные. При удалении приложения все его данные удаляются с устройства.
+Очистить данные. При удалении приложения все его данные удаляются с устройства. Файлы резервных копий и выгрузок в «Загрузках» при этом не удаляются.
 
 ### Разрешения
 
