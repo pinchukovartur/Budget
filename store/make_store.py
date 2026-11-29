@@ -6,7 +6,7 @@
 название шрифтом Akrobat и зелёная черта. Фон — тот же тёмно-синий, что
 у иконки: картинка читается одним цветом, иконка без рамки и свечения.
 
-Запуск:  python3 store/make_store.py
+Запуск:  python3 store/make_store.py [lang ...]  → store/screenshots/<lang>/
 """
 
 import math
@@ -35,25 +35,10 @@ SHOT_ACCENT = (47, 122, 77)       # #2F7A4D — зелёный светлой т
 GLOW_GREEN = (93, 190, 126)       # #5DBE7E
 GLOW_TEAL = (30, 191, 163)        # #1EBFA3
 
-# Сырой кадр эмулятора (demo-данные, store/demo), заголовок, подзаголовок.
-SHOTS = [
-    ('01_home.png', 'Сколько можно тратить сегодня',
-     'Дневной лимит с учётом платежей и доходов'),
-    ('02_home_cats.png', 'Куда уходят деньги',
-     'Расходы по категориям за месяц'),
-    ('03_daily.png', 'Каждая трата за секунды',
-     'Сумма, категория, дата — и готово'),
-    ('04_monthly.png', 'Сначала обязательное',
-     'Аренда, ЖКХ и подписки под контролем'),
-    ('05_income.png', 'Зарплата приходит сама',
-     'Выплаты зачисляются в свой день'),
-    ('06_passive.png', 'Растите пассивный доход',
-     'Вклады, аренда и кешбэк оплачивают счета'),
-    ('07_stats.png', 'Сравнивайте месяцы',
-     'Видно, где траты выросли и на сколько'),
-    ('08_light.png', 'Тёмная и светлая тема',
-     'Финансовая грамотность на каждый день'),
-]
+# Сырые кадры эмулятора (store/demo/shoot.py) по порядку; подписи —
+# store_texts.TEXTS[lang]['shots'].
+SHOTS = ['01_home.png', '02_calendar.png', '03_daily.png', '04_monthly.png',
+         '05_planned.png', '06_income.png', '07_stats.png', '08_light.png']
 
 # Фон иконки (замерен по краям store/source/app_icon_source.png).
 BG = (4, 37, 80)             # #042550
@@ -63,12 +48,44 @@ MUTED = (168, 188, 222)      # подзаголовок — светлый си�
 CHIP = (16, 56, 108)         # плашки чуть светлее фона
 CHIP_LINE = (40, 84, 140)
 
-NAME = 'БЮДЖЕТ'
-# Основа приложения — финансовая грамотность: не просто учёт трат,
-# а привычка планировать деньги.
-SLOGAN = 'Финансовая грамотность на каждый день'
-# То, что приложение делает, тремя словами — как вкладки в нём.
-CHIPS = ['Расходы', 'Платежи', 'Доходы']
+# Название, слоган и плашки разделов — из store_texts по языку.
+NAME = SLOGAN = ''
+CHIPS = []
+
+# Akrobat — латиница и кириллица; для CJK — системные шрифты macOS
+# (путь, индекс начертания в .ttc).
+FONT_SPEC = FONT
+CJK = {
+    'ja': ('/System/Library/Fonts/Hiragino Sans GB.ttc', 2),
+    'zh': ('/System/Library/Fonts/Hiragino Sans GB.ttc', 2),
+    'zht': ('/System/Library/Fonts/Hiragino Sans GB.ttc', 2),
+    'ko': ('/System/Library/Fonts/AppleSDGothicNeo.ttc', 6),
+}
+FEATURE_OUT = os.path.join(OUT, 'feature_graphic.png')
+
+
+def ttf(size):
+    if isinstance(FONT_SPEC, tuple):
+        return ImageFont.truetype(FONT_SPEC[0], size, index=FONT_SPEC[1])
+    return ImageFont.truetype(FONT_SPEC, size)
+
+
+def use_lang(lang):
+    global RAW, SHOTS_OUT, FEATURE_OUT, NAME, SLOGAN, CHIPS, FONT_SPEC, CAPTIONS
+    from store_texts import TEXTS
+    t = TEXTS[lang]
+
+    def nb(x):
+        # В Akrobat нет неразрывного пробела (французское « ?»).
+        return x.replace('\u00a0', ' ').replace('\u202f', ' ')
+
+    NAME, SLOGAN, CHIPS = nb(t['name']), nb(t['slogan']), [nb(c) for c in t['chips']]
+    CAPTIONS = [(nb(a), nb(b)) for a, b in t['shots']]
+    FONT_SPEC = CJK.get(lang, FONT)
+    RAW = os.path.join(ROOT, 'store', 'raw', lang)
+    SHOTS_OUT = os.path.join(ROOT, 'store', 'screenshots', lang)
+    FEATURE_OUT = os.path.join(SHOTS_OUT, 'feature_graphic.png')
+
 
 # Сглаживание скруглений: рисуем крупно и уменьшаем.
 SS = 4
@@ -104,11 +121,11 @@ def rounded_icon(size, radius):
 def fit(draw, text, max_w, start, floor=20):
     size = start
     while size > floor:
-        font = ImageFont.truetype(FONT, size)
+        font = ttf(size)
         if draw.textlength(text, font=font) <= max_w:
             return font
         size -= 2
-    return ImageFont.truetype(FONT, floor)
+    return ttf(floor)
 
 
 def make_icon():
@@ -143,7 +160,16 @@ def make_feature():
 
     f_name = fit(draw, NAME, avail, 96)
     f_slog = fit(draw, SLOGAN, avail, 34)
-    f_chip = ImageFont.truetype(FONT, 24)
+    # Плашки: все четыре в одну строку — при нехватке места мельче.
+    chip_size, chip_pad = 24, 18
+    while True:
+        f_chip = ttf(chip_size)
+        total = sum(draw.textlength(c, font=f_chip) + chip_pad * 2
+                    for c in CHIPS) + 12 * (len(CHIPS) - 1)
+        if total <= w - 40 - (ix + size + 56) or chip_size <= 14:
+            break
+        chip_size -= 1
+        chip_pad = max(10, chip_pad - 1)
 
     chip_h = 42
     block = f_name.size + 16 + f_slog.size + 22 + 8 + 28 + chip_h
@@ -160,18 +186,18 @@ def make_feature():
     cx = tx
     for text in CHIPS:
         tw = draw.textlength(text, font=f_chip)
-        cw = int(tw + 36)
+        cw = int(tw + chip_pad * 2)
         if cx + cw > w - 40:
             break
         draw.rounded_rectangle([cx, cy, cx + cw, cy + chip_h],
                                radius=chip_h // 2, fill=CHIP,
                                outline=CHIP_LINE, width=2)
-        draw.text((cx + 18, cy + (chip_h - f_chip.size) / 2 - 2), text,
+        draw.text((cx + chip_pad, cy + (chip_h - f_chip.size) / 2 - 2), text,
                   font=f_chip, fill=TEXT)
         cx += cw + 12
 
-    img.convert('RGB').save(os.path.join(OUT, 'feature_graphic.png'),
-                            optimize=True)
+    os.makedirs(os.path.dirname(FEATURE_OUT), exist_ok=True)
+    img.convert('RGB').save(FEATURE_OUT, optimize=True)
     print('   %-22s %dx%d' % ('feature_graphic.png', w, h))
 
 
@@ -282,12 +308,17 @@ def make_shot(raw_name, title, subtitle, out_name):
 
 
 def make_shots():
-    for raw_name, title, subtitle in SHOTS:
+    for raw_name, (title, subtitle) in zip(SHOTS, CAPTIONS):
         if os.path.exists(os.path.join(RAW, raw_name)):
             make_shot(raw_name, title, subtitle, raw_name)
 
 
 if __name__ == '__main__':
+    import sys
+    from store_texts import TEXTS
     make_icon()
-    make_feature()
-    make_shots()
+    for lang in sys.argv[1:] or list(TEXTS):
+        print(lang)
+        use_lang(lang)
+        make_feature()
+        make_shots()

@@ -61,3 +61,8 @@ __pycache__/
 
 # Локальные настройки Claude Code
 .claude/
+
+# Сырые кадры и готовые картинки стора по языкам — собираются
+# store/demo/shoot.py и store/make_store.py
+store/raw/*/
+store/screenshots/*/
