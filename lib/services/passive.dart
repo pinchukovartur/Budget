@@ -38,11 +38,32 @@ class PassiveRow {
             ]
           : const [];
     }
+    // В месяце открытия вклада проценты ещё не набежали — первая
+    // выплата в следующем месяце.
+    if (opening) return const [];
     final amounts = source.basePayouts;
     return [
       for (var i = 0; i < amounts.length; i++)
         (day: source.days.isEmpty ? 1 : source.days[i], amount: amounts[i]),
     ];
+  }
+
+  /// Вклад с выплатами открыт в этом месяце (или позже) — выплат ещё нет.
+  bool get opening {
+    final open = source.openDate;
+    return !source.capitalize &&
+        source.type == PassiveType.deposit.name &&
+        open != null &&
+        monthKey.compareTo(monthKeyOf(open)) <= 0;
+  }
+
+  /// Дата первой выплаты вклада, открытого в этом месяце; иначе null.
+  String? get firstPayoutDate {
+    if (!opening) return null;
+    final next = addMonths(monthKeyOf(source.openDate!), 1);
+    final day = (source.days.isEmpty ? 1 : source.days.first)
+        .clamp(1, daysInMonth(next));
+    return '$next-${day.toString().padLeft(2, '0')}';
   }
 
   int get receivedCount => txs.length;

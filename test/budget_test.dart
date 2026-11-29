@@ -41,6 +41,12 @@ void main() {
     expect(restored.reminder, isTrue);
   });
 
+  test('Советы: включены по умолчанию, выключение сохраняется', () {
+    expect(BudgetData.fromJson({}).showTips, isTrue);
+    final off = BudgetData(showTips: false);
+    expect(BudgetData.fromJson(off.toJson()).showTips, isFalse);
+  });
+
   group('monthStats', () {
     final data = BudgetData(
       cats: [

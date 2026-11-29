@@ -43,7 +43,7 @@ List<Tip> _contextTips(
   }
 
   // Доля накоплений: цель — 10–20% дохода.
-  final hasSavings = data.payments.any((p) => p.saving);
+  final hasSavings = data.stashes.any((s) => !s.archived);
   final rate = s.savingRate;
   if (rate != null) {
     final lo = (s.received * .1).round(), hi = (s.received * .2).round();
@@ -52,8 +52,8 @@ List<Tip> _contextTips(
         'save-start',
         TipKind.saving,
         'Откладывайте 10–20% дохода',
-        'Заведите накопление во вкладке «Ежемесячные». В этом месяце это '
-            '${m(lo)}–${m(hi)}.',
+        'Заведите копилку или кубышку в «Расходы → Запланированные». '
+            'В этом месяце это ${m(lo)}–${m(hi)}.',
       ));
     } else if (rate < 10) {
       tips.add(Tip(
@@ -80,25 +80,26 @@ List<Tip> _contextTips(
     }
   }
 
-  // Подушка: 3–6 месяцев ежемесячных платежей.
+  // Подушка — кубышка на 3–6 месяцев ежемесячных платежей.
   if (s.paymentsPlan > 0) {
     final min = s.paymentsPlan * 3, max = s.paymentsPlan * 6;
-    final months = s.savedTotal ~/ s.paymentsPlan;
-    if (s.savedTotal < min) {
+    final cushion = s.reserveTotal;
+    final months = cushion ~/ s.paymentsPlan;
+    if (cushion < min) {
       tips.add(Tip(
         'cushion',
         TipKind.cushion,
         'Соберите финансовую подушку',
         'Запас на 3–6 месяцев ежемесячных платежей — ${m(min)}–${m(max)}. '
-            '${s.savedTotal > 0 ? 'Сейчас накоплено ${m(s.savedTotal)}, это $months мес.' : 'Он выручит при потере дохода или болезни.'}',
+            '${cushion > 0 ? 'В кубышке ${m(cushion)}, это $months мес.' : 'Откладывайте его в кубышку: она выручит при потере дохода или болезни.'}',
       ));
-    } else if (s.savedTotal < max) {
+    } else if (cushion < max) {
       tips.add(Tip(
         'cushion-half',
         TipKind.cushion,
         'Подушка на $months мес. собрана',
         'Минимум в 3 месяца есть. До надёжных 6 месяцев осталось '
-            '${m(max - s.savedTotal)}.',
+            '${m(max - cushion)}.',
       ));
     } else {
       tips.add(const Tip(
@@ -119,7 +120,7 @@ List<Tip> _contextTips(
       'planned',
       TipKind.planned,
       'Запланируйте крупные траты',
-      'Отпуск, техника, подарки — внесите их в «Повседневные → '
+      'Отпуск, техника, подарки — внесите их в «Расходы → '
           'Запланированные». Сумма зарезервируется заранее, и дневной лимит '
           'будет честным.',
     ));
@@ -211,7 +212,7 @@ const _generalTips = [
       'goal',
       TipKind.saving,
       'Цель с суммой',
-      'Укажите в накоплении сумму цели — взносы превратятся в понятный '
+      'Укажите в копилке сумму цели — взносы превратятся в понятный '
           'прогресс, и копить станет проще.'),
   Tip(
       'auto',
@@ -239,10 +240,17 @@ const _generalTips = [
           'Так проще понять, нужна ли она.'),
   Tip(
       'diversify',
+      TipKind.cushion,
+      'Не храните всё в одном месте',
+      'Разделите сбережения между несколькими банками и инструментами: '
+          'вклады, накопительные счета, облигации. Если с одним банком или '
+          'активом что-то случится, пострадает только часть денег.'),
+  Tip(
+      'split-goals',
       TipKind.general,
-      'Не всё в одном месте',
-      'Разделите накопления: подушка — на вкладе с быстрым доступом, '
-          'долгие цели — там, где доходность выше.'),
+      'Деньги по задачам',
+      'Подушка — на вкладе с быстрым доступом, долгие цели — там, '
+          'где доходность выше.'),
 ];
 
 int _dayOfYear(String iso) {

@@ -1,12 +1,16 @@
 import 'package:budget/data/budget_data.dart';
 import 'package:budget/data/budget_tx.dart';
 import 'package:budget/data/category.dart';
+import 'package:budget/data/passive.dart';
 import 'package:budget/data/payment.dart';
 import 'package:budget/data/planned.dart';
+import 'package:budget/data/stash.dart';
 import 'package:budget/services/budget_math.dart';
 import 'package:budget/services/home.dart';
 import 'package:budget/services/payments.dart';
+import 'package:budget/services/passive.dart';
 import 'package:budget/services/planned.dart';
+import 'package:budget/services/stash.dart';
 import 'package:budget/services/tips.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -42,7 +46,7 @@ void main() {
                 cat: '',
                 amount: amount,
                 isSaving: true,
-                paymentId: 'cushion'),
+                stashId: 'cushion'),
         ],
         payments: [
           Payment(
@@ -52,23 +56,20 @@ void main() {
               amount: 30000,
               due: 25,
               startMonth: '2026-01'),
-          Payment(
+        ],
+        stashes: [
+          Stash(
               id: 'cushion',
+              kind: StashKind.reserve,
               title: 'Подушка',
-              cat: '',
-              amount: 5000,
-              due: 10,
-              saving: true,
-              goal: 100000,
-              startMonth: '2025-12'),
-          Payment(
-              id: 'trip',
-              title: 'Отпуск',
-              cat: '',
-              amount: 8000,
-              due: 15,
-              saving: true,
-              startMonth: '2026-11'),
+              goal: 100000),
+          Stash(id: 'trip', kind: StashKind.goal, title: 'Отпуск'),
+          Stash(
+              id: 'old',
+              kind: StashKind.goal,
+              title: 'Удалённая',
+              goal: 5000,
+              archived: true),
         ],
         planned: [
           PlannedExpense(
@@ -99,16 +100,24 @@ void main() {
     expect(spentByCat(txs), {'Еда': 20000});
   });
 
-  test('накопления отдельно от платежей и не просрочиваются', () {
+  test('накопления: разовые взносы, итоги по месяц, без повторов', () {
     final d = data();
     expect(paymentRows(d, '2026-11', today).map((r) => r.payment.id), ['rent']);
-    final savings = savingRows(d, '2026-11', today);
-    expect(savings.map((r) => r.payment.id), ['cushion', 'trip']);
-    // «Отпуск» до 15-го не внесён, но это не просрочка.
-    expect(savings[1].status, PayStatus.pending);
-    expect(overdueCount(savings), 0);
-    expect(savedTotal(d, 'cushion', '2026-11'), 12000);
-    expect(savedTotal(d, 'cushion', '2026-10'), 7000);
+    final rows = stashRows(d, '2026-11');
+    // Копилка раньше кубышки, удалённые не показываются.
+    expect(rows.map((r) => r.stash.id), ['trip', 'cushion']);
+    final cushion = rows[1];
+    expect(cushion.total, 12000);
+    expect(cushion.month, 5000);
+    expect(cushion.progress, closeTo(.12, 1e-9));
+    expect(rows[0].total, 0);
+    expect(rows[0].progress, isNull);
+    // В октябре — только взносы по октябрь, в этом месяце ничего.
+    final oct = stashRows(d, '2026-10')[1];
+    expect((oct.total, oct.month), (7000, 0));
+    // Взносы — не «повседневные» записи.
+    expect(d.txs.where((t) => t.isSaving).every((t) => t.isLinked), isTrue);
+    expect(reserveTotal(d, '2026-11'), 12000);
   });
 
   test('Главная: накопления за месяц, год и резерв', () {
@@ -116,13 +125,12 @@ void main() {
     expect(s.saved, 5000);
     expect(s.savedYear, 9000); // март + ноябрь 2026
     expect(s.savedTotal, 12000);
-    expect(s.savingOpen, 8000); // «Отпуск» ещё не отложен
-    expect(s.savingPlan, 13000);
     expect(s.savingGoal, 100000);
+    expect(s.reserveTotal, 12000);
     expect(s.plannedOpen, 45000); // телевизор + подарок, шины — в декабре
     expect(s.unpaid, 30000);
-    // 100 000 − 20 000 расходов − 5 000 отложено − резерв 83 000.
-    expect(s.free, 100000 - 20000 - 5000 - (30000 + 8000 + 45000));
+    // Невнесённые взносы больше не резервируются: только платежи и планы.
+    expect(s.free, 100000 - 20000 - 5000 - (30000 + 45000));
     expect(s.savingRate, 5);
   });
 
@@ -151,11 +159,12 @@ void main() {
 
   test('JSON: накопления и запланированные сохраняются', () {
     final back = BudgetData.fromJson(data().toJson());
-    final cushion = back.payments.firstWhere((p) => p.id == 'cushion');
-    expect(cushion.saving, isTrue);
+    final cushion = back.stashById('cushion')!;
+    expect(cushion.kind, StashKind.reserve);
     expect(cushion.goal, 100000);
-    expect(back.payments.firstWhere((p) => p.id == 'rent').saving, isFalse);
-    expect(back.txs.where((t) => t.isSaving).length, 3);
+    expect(back.stashById('old')!.archived, isTrue);
+    expect(back.payments.map((p) => p.id), ['rent']);
+    expect(back.txs.where((t) => t.stashId == 'cushion').length, 3);
     expect(back.planned.map((p) => p.title), ['Телевизор', 'Подарок', 'Шины']);
     final bought = BudgetTx(
         id: 'b',
@@ -181,4 +190,167 @@ void main() {
     final tomorrow = homeTips(d, s, '2026-11', '2026-11-22');
     expect(tomorrow.map((t) => t.id).toList(), isNot(ids));
   });
+
+  test('старые ежемесячные накопления становятся копилками', () {
+    final json = {
+      'payments': [
+        {
+          'id': 'rent',
+          'title': 'Аренда',
+          'cat': 'Еда',
+          'amount': 300,
+          'due': 25,
+          'start': '2026-01',
+        },
+        {
+          'id': 'c',
+          'title': 'Подушка',
+          'cat': '',
+          'amount': 150,
+          'due': 10,
+          'saving': true,
+          'goal': 3000,
+          'start': '2026-09',
+        },
+        {
+          'id': 'gone',
+          'title': 'Старое',
+          'cat': '',
+          'amount': 50,
+          'due': 5,
+          'saving': true,
+          'start': '2026-01',
+          'end': '2026-05',
+        },
+      ],
+      'txs': [
+        {
+          'id': 's1',
+          'date': '2026-10-10',
+          'title': 'Подушка',
+          'cat': '',
+          'amount': 150,
+          'type': 'saving',
+          'payment': 'c',
+        },
+        {
+          'id': 'p1',
+          'date': '2026-10-25',
+          'title': 'Аренда',
+          'cat': 'Еда',
+          'amount': 300,
+          'type': 'expense',
+          'payment': 'rent',
+        },
+      ],
+    };
+    final d = BudgetData.fromJson(json);
+    expect(d.payments.map((p) => p.id), ['rent']);
+    expect(d.stashes.map((s) => (s.id, s.title, s.goal, s.archived)), [
+      ('c', 'Подушка', 3000, false),
+      ('gone', 'Старое', 0, true),
+    ]);
+    final saved = d.txs.firstWhere((t) => t.id == 's1');
+    expect((saved.isSaving, saved.stashId, saved.paymentId), (true, 'c', ''));
+    // Оплата платежа осталась оплатой.
+    expect(d.txs.firstWhere((t) => t.id == 'p1').paymentId, 'rent');
+    expect(stashRows(d, '2026-11').single.total, 150);
+    // Повторная загрузка уже перенесённых данных ничего не дублирует.
+    final again = BudgetData.fromJson(d.toJson());
+    expect(again.stashes.length, 2);
+    expect(jsonEncodeSafe(again), jsonEncodeSafe(d));
+  });
+
+  test('взнос в депозит пополняет капитал и пересчитывает доход', () {
+    final dep = PassiveSource(
+      id: 'dep',
+      type: PassiveType.deposit.name,
+      title: 'Вклад',
+      capital: 10000,
+      rate: 12,
+      amount: 100,
+      days: [25],
+      startMonth: '2026-01',
+    );
+    topUpDeposit(dep, 2000);
+    expect(dep.capital, 12000);
+    expect(dep.amount, 120); // 12 000 × 12% / 12
+    topUpDeposit(dep, 2000, sign: -1);
+    expect((dep.capital, dep.amount), (10000, 100));
+
+    // Валютный вклад: взнос в валюте бюджета переводится по курсу.
+    final usd = PassiveSource(
+      id: 'usd',
+      type: PassiveType.deposit.name,
+      title: 'USD',
+      capital: 1000,
+      rate: 0,
+      amount: 0,
+      currency: 'USD',
+      fx: 3.2,
+      capitalize: true,
+      days: [1],
+      startMonth: '2026-01',
+    );
+    topUpDeposit(usd, 320);
+    expect(usd.capital, 1100);
+    expect(usd.amount, 0); // с капитализацией доход не пересчитывается
+  });
+
+  test('вклад, открытый в этом месяце, начинает платить со следующего', () {
+    final d = BudgetData(passive: [
+      PassiveSource(
+        id: 'bel',
+        type: PassiveType.deposit.name,
+        title: 'Белагро',
+        capital: 4000,
+        rate: 12,
+        amount: 40,
+        days: [5],
+        startMonth: '2026-11',
+        openDate: '2026-11-02',
+      ),
+    ]);
+    // 13 ноября: день выплаты (5-е) прошёл, но вклад открыт в ноябре.
+    expect(passiveRows(d, '2026-11', '2026-11-13').single.payouts, isEmpty);
+    final nov = passiveRows(d, '2026-11', '2026-11-13').single;
+    expect(nov.opening, isTrue);
+    expect(nov.firstPayoutDate, '2026-12-05');
+    expect(passiveRows(d, '2026-12', '2026-11-13').single.opening, isFalse);
+    expect(autoCredit(d, '2026-11-13', () => 'x'), 0);
+    expect(passiveRows(d, '2026-12', '2026-11-13').single.payouts.single,
+        (day: 5, amount: 40));
+    var n = 0;
+    expect(autoCredit(d, '2026-12-06', () => 'x${n++}'), 1);
+    expect(d.txs.single.date, '2026-12-05');
+  });
+
+  test('взнос в депозит помнит, пополнял ли он капитал', () {
+    final top = BudgetTx(
+        id: 't',
+        date: '2026-11-13',
+        title: 'Белагро',
+        cat: '',
+        amount: 4000,
+        isSaving: true,
+        stashId: 'bel',
+        toCapital: true);
+    expect(BudgetTx.fromJson(top.toJson()).toCapital, isTrue);
+    // Сумма открытия: деньги уже на вкладе — флага нет.
+    final opening = BudgetTx(
+        id: 'o',
+        date: '2026-11-13',
+        title: 'Белагро',
+        cat: '',
+        amount: 4000,
+        isSaving: true,
+        stashId: 'bel');
+    expect(opening.toJson().containsKey('cap'), isFalse);
+    // Старые взносы (без поля) капитал не увеличивали.
+    final legacy = top.toJson()..remove('cap');
+    expect(BudgetTx.fromJson(legacy).toCapital, isFalse);
+    expect(top.copyWith(amount: 5000).toCapital, isTrue);
+  });
 }
+
+String jsonEncodeSafe(BudgetData d) => d.toJson().toString();

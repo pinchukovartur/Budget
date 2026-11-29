@@ -149,8 +149,8 @@ class IncomeScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             'Выплата становится полученной в свой день и сразу входит в '
-            'дневной лимит. Если сумма другая — нажмите на запись и '
-            'исправьте.',
+            'дневной лимит. Нажмите на выплату, чтобы исправить сумму или '
+            'настроить источник.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: AppColors.muted),
           ),
@@ -173,9 +173,15 @@ class IncomeScreen extends StatelessWidget {
     final plans = _plans;
     final recSum = received.fold<int>(0, (s, l) => s + l.amount);
     final expSum = expected.fold<int>(0, (s, l) => s + l.amount);
+    // Источник без строк месяца (выплат нет или их удалили) — внизу,
+    // чтобы до его настроек можно было добраться.
     final quiet = [
       for (final r in sources)
-        if (r.paused || r.payouts.isEmpty || !(r.closing || r.source.expect)) r,
+        if (r.paused ||
+            r.payouts.isEmpty ||
+            !(r.closing || r.source.expect) ||
+            (r.pending.isEmpty && r.txs.isEmpty))
+          r,
     ];
     final nothing = expected.isEmpty && received.isEmpty;
 
@@ -245,28 +251,6 @@ class IncomeScreen extends StatelessWidget {
             _sub('Без выплат в этом месяце'),
             for (final r in quiet) _quietLine(r),
           ],
-          if (sources.length > quiet.length)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text('Настроить:',
-                      style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
-                  for (final r in sources)
-                    if (!quiet.contains(r))
-                      ActionChip(
-                        avatar: Icon(Icons.tune,
-                            size: 16, color: AppColors.secondary),
-                        label: Text(r.source.title),
-                        onPressed: () => onEditSource(r.source),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                ],
-              ),
-            ),
           if (footer != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(6, 0, 6, 4),
@@ -387,15 +371,22 @@ class IncomeScreen extends StatelessWidget {
     );
   }
 
-  /// Источник без выплат в месяце: пауза, капитализация, не ожидается.
+  /// Источник без выплат в месяце: пауза, только открытый вклад,
+  /// капитализация, не ожидается.
   Widget _quietLine(PassiveRow r) {
     final s = r.source;
+    final first = r.firstPayoutDate;
     final sub = r.paused
         ? 'на паузе'
-        : s.capitalize && s.closeDate != null
-            ? 'копится до ${dateLabel(s.closeDate!)} · '
-                '+${sourceAmount(s, s.profitAtClose)}'
-            : 'не ожидается каждый месяц';
+        : first != null
+            ? 'открыт ${dateLabel(s.openDate!)} · '
+                'первая выплата ${dateLabel(first)}'
+            : s.capitalize && s.closeDate != null
+                ? 'копится до ${dateLabel(s.closeDate!)} · '
+                    '+${sourceAmount(s, s.profitAtClose)}'
+                : r.payouts.isNotEmpty && s.expect
+                    ? 'выплат этого месяца нет'
+                    : 'не ожидается каждый месяц';
     return InkWell(
       onTap: () => onEditSource(s),
       child: Padding(

@@ -120,7 +120,6 @@ class HomeScreen extends StatelessWidget {
               'свободно ${money(s.free)}',
               if (current) '${s.daysLeft} дн. до конца',
               if (s.unpaid > 0) 'к оплате ${money(s.unpaid)}',
-              if (s.savingOpen > 0) 'отложить ${money(s.savingOpen)}',
               if (s.plannedOpen > 0) 'в планах ${money(s.plannedOpen)}',
             ].join('\n'),
             textAlign: TextAlign.right,
@@ -331,10 +330,7 @@ class _SavingsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = summary;
     final rate = s.savingRate;
-    final empty = s.savingPlan == 0 && s.savedTotal == 0;
-    final planShare = s.savingPlan <= 0
-        ? 0.0
-        : ((s.saved) / (s.saved + s.savingOpen)).clamp(0.0, 1.0);
+    final empty = s.savedTotal == 0 && s.savingGoal == 0;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: cardDecoration(),
@@ -378,36 +374,17 @@ class _SavingsCard extends StatelessWidget {
             _figure('За ${monthKey.substring(0, 4)} год',
                 '${money(s.savedYear)} $cur'),
           ]),
-          if (s.savingPlan > 0) ...[
-            const SizedBox(height: 14),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: LinearProgressIndicator(
-                value: planShare,
-                minHeight: 6,
-                backgroundColor: AppColors.inkA(.07),
-                color: const Color(savingColor),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                      s.savingOpen > 0
-                          ? 'ещё отложить ${money(s.savingOpen)} $cur'
-                          : 'все взносы месяца внесены',
-                      style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                ),
-                if (rate != null)
-                  Text('$rate% дохода',
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color:
-                              rate >= 10 ? AppColors.okFg : AppColors.muted)),
-              ],
-            ),
+          if (rate != null && s.saved > 0) ...[
+            const SizedBox(height: 10),
+            _legendLine(Icon(Icons.percent, size: 14, color: AppColors.muted),
+                'Доля дохода', '$rate%'),
+          ],
+          if (s.reserveTotal > 0) ...[
+            const SizedBox(height: 4),
+            _legendLine(
+                Icon(Icons.shield_outlined, size: 14, color: AppColors.muted),
+                'В кубышке',
+                '${money(s.reserveTotal)} $cur'),
           ],
           if (s.savingGoal > 0) ...[
             const SizedBox(height: 4),
@@ -419,8 +396,8 @@ class _SavingsCard extends StatelessWidget {
           if (empty) ...[
             const SizedBox(height: 10),
             Text(
-              'Заведите накопление в «Ежемесячных» — взнос будет '
-              'напоминать о себе каждый месяц.',
+              'Заведите копилку, кубышку или пополняйте депозит '
+              'в «Расходы → Запланированные».',
               style:
                   TextStyle(fontSize: 13, height: 1.4, color: AppColors.muted),
             ),

@@ -16,10 +16,14 @@ class SettingsScreen extends StatelessWidget {
     required this.onOpenCat,
     required this.onNewCat,
     required this.onToggleReminder,
+    required this.onToggleTips,
     required this.onToggleTheme,
     required this.onAddWidget,
     required this.onOpenCurrency,
     required this.onReset,
+    required this.onBackupSave,
+    required this.onBackupRestore,
+    required this.onExportText,
   });
 
   final BudgetData data;
@@ -30,10 +34,14 @@ class SettingsScreen extends StatelessWidget {
   final void Function(Category cat) onOpenCat;
   final VoidCallback onNewCat;
   final VoidCallback onToggleReminder;
+  final VoidCallback onToggleTips;
   final VoidCallback onToggleTheme;
   final VoidCallback onAddWidget;
   final VoidCallback onOpenCurrency;
   final VoidCallback onReset;
+  final VoidCallback onBackupSave;
+  final VoidCallback onBackupRestore;
+  final VoidCallback onExportText;
 
   @override
   Widget build(BuildContext context) {
@@ -214,6 +222,37 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+          child: Text('Данные',
+              style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.secondary)),
+        ),
+        Container(
+          decoration: cardDecoration(),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              _actionRow(
+                  Icons.save_alt,
+                  'Сохранить резервную копию',
+                  'JSON в «Загрузки» — для переноса и восстановления',
+                  onBackupSave,
+                  divider: true),
+              _actionRow(Icons.settings_backup_restore, 'Восстановить из копии',
+                  'Заменит все текущие данные', onBackupRestore,
+                  divider: true),
+              _actionRow(
+                  Icons.description_outlined,
+                  'Экспорт в TXT',
+                  'Читаемая выгрузка: платежи, накопления, все записи',
+                  onExportText),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
         Container(
           decoration: cardDecoration(),
           clipBehavior: Clip.antiAlias,
@@ -276,6 +315,30 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               _row(
+                onTap: onToggleTips,
+                divider: true,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Советы на Главной',
+                              style: TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.ink)),
+                          Text('Подсказки по накоплениям и бюджету',
+                              style: TextStyle(
+                                  fontSize: 12.5, color: AppColors.muted)),
+                        ],
+                      ),
+                    ),
+                    _toggle(data.showTips),
+                  ],
+                ),
+              ),
+              _row(
                 onTap: onReset,
                 child: Row(
                   children: [
@@ -309,6 +372,35 @@ class SettingsScreen extends StatelessWidget {
     );
     return onTap == null ? content : InkWell(onTap: onTap, child: content);
   }
+
+  Widget _actionRow(IconData icon, String title, String sub, VoidCallback onTap,
+          {bool divider = false}) =>
+      _row(
+        onTap: onTap,
+        divider: divider,
+        child: Row(
+          children: [
+            Icon(icon, size: 22, color: AppColors.accent),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.ink)),
+                  const SizedBox(height: 2),
+                  Text(sub,
+                      style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                ],
+              ),
+            ),
+            _chevron(),
+          ],
+        ),
+      );
 
   Widget _toggle(bool on) => AnimatedContainer(
         duration: const Duration(milliseconds: 160),

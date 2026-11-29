@@ -5,13 +5,16 @@ import '../data/category.dart';
 import '../data/planned.dart';
 import '../services/fmt.dart';
 import '../services/planned.dart';
+import '../services/stash.dart';
 import 'app_colors.dart';
 import 'monthly_screen.dart';
 import 'sheets.dart';
+import 'stash_screen.dart';
 import 'widgets.dart';
 
-/// «Запланированные» в «Повседневных»: крупные разовые траты месяца.
-/// Не купленные резервируются из свободных денег на Главной.
+/// «Запланированные» в «Расходах»: крупные разовые траты месяца
+/// (не купленные резервируются из свободных денег на Главной)
+/// и накопления — копилки, кубышка, депозиты.
 class PlannedView extends StatelessWidget {
   const PlannedView({
     super.key,
@@ -20,6 +23,9 @@ class PlannedView extends StatelessWidget {
     required this.todayIso,
     required this.onOpen,
     required this.onAdd,
+    required this.stashes,
+    required this.onOpenStash,
+    required this.onAddStash,
   });
 
   final BudgetData data;
@@ -27,6 +33,9 @@ class PlannedView extends StatelessWidget {
   final String todayIso;
   final void Function(PlannedRow row) onOpen;
   final VoidCallback onAdd;
+  final List<StashRow> stashes;
+  final void Function(StashRow row) onOpenStash;
+  final VoidCallback onAddStash;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +128,8 @@ class PlannedView extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: 20),
+        StashSection(rows: stashes, onOpen: onOpenStash, onAdd: onAddStash),
       ],
     );
   }

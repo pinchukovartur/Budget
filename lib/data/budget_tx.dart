@@ -11,6 +11,8 @@ class BudgetTx {
     this.paymentId = '',
     this.passiveId = '',
     this.plannedId = '',
+    this.stashId = '',
+    this.toCapital = false,
     this.currency = '',
     this.orig = 0,
     this.fx = 1,
@@ -44,6 +46,13 @@ class BudgetTx {
   /// id запланированной траты, покупкой которой является запись.
   final String plannedId;
 
+  /// id накопления ([Stash]), взносом в которое является запись.
+  final String stashId;
+
+  /// Взнос в депозит увеличил капитал вклада (а не учёл деньги, которые
+  /// уже на нём, — например, сумму открытия). Отмена взноса вернёт капитал.
+  final bool toCapital;
+
   /// Валюта, в которой пришли деньги (код ISO); пустая — валюта бюджета.
   /// Тогда [amount] — пересчёт по курсу [fx], а [orig] — исходная сумма.
   final String currency;
@@ -52,10 +61,13 @@ class BudgetTx {
 
   bool get isForeign => currency.isNotEmpty;
 
-  /// Запись создана вкладкой «Ежемесячные», «Пассивный» или
-  /// «Запланированные».
+  /// Запись создана вкладкой «Ежемесячные», «Доходы» или
+  /// «Запланированные» (покупка или взнос в накопление).
   bool get isLinked =>
-      paymentId.isNotEmpty || passiveId.isNotEmpty || plannedId.isNotEmpty;
+      paymentId.isNotEmpty ||
+      passiveId.isNotEmpty ||
+      plannedId.isNotEmpty ||
+      stashId.isNotEmpty;
 
   String get monthKey => date.substring(0, 7);
 
@@ -70,6 +82,8 @@ class BudgetTx {
         paymentId: json['payment'] as String? ?? '',
         passiveId: json['passive'] as String? ?? '',
         plannedId: json['planned'] as String? ?? '',
+        stashId: json['stash'] as String? ?? '',
+        toCapital: json['cap'] as bool? ?? false,
         currency: json['cur'] as String? ?? '',
         orig: (json['orig'] as num?)?.toDouble() ?? 0,
         fx: (json['fx'] as num?)?.toDouble() ?? 1,
@@ -89,6 +103,8 @@ class BudgetTx {
         if (paymentId.isNotEmpty) 'payment': paymentId,
         if (passiveId.isNotEmpty) 'passive': passiveId,
         if (plannedId.isNotEmpty) 'planned': plannedId,
+        if (stashId.isNotEmpty) 'stash': stashId,
+        if (toCapital) 'cap': true,
         if (currency.isNotEmpty) ...{'cur': currency, 'orig': orig, 'fx': fx},
       };
 
@@ -113,6 +129,8 @@ class BudgetTx {
         paymentId: paymentId,
         passiveId: passiveId,
         plannedId: plannedId,
+        stashId: stashId,
+        toCapital: toCapital,
         currency: currency ?? this.currency,
         orig: orig ?? this.orig,
         fx: fx ?? this.fx,

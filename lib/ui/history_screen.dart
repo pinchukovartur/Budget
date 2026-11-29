@@ -7,9 +7,12 @@ import '../services/fmt.dart';
 import 'app_colors.dart';
 import 'monthly_screen.dart';
 
-/// «Повседневные»: переключатель «Повседневные / Запланированные».
+/// Вид раздела «Расходы».
+enum SpendMode { daily, monthly, planned }
+
+/// «Расходы»: переключатель «Повседневные / Ежемесячные / Запланированные».
 /// Повседневные — записи месяца по дням, поиск, тап — редактирование;
-/// запланированные — [plannedView].
+/// ежемесячные — [monthlyView], запланированные — [plannedView].
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({
     super.key,
@@ -18,14 +21,15 @@ class HistoryScreen extends StatelessWidget {
     required this.search,
     required this.onOpenTx,
     required this.onChanged,
-    required this.planned,
+    required this.mode,
     required this.onMode,
+    required this.monthlyView,
     required this.plannedView,
   });
 
-  /// Открыты «Запланированные».
-  final bool planned;
-  final ValueChanged<bool> onMode;
+  final SpendMode mode;
+  final ValueChanged<SpendMode> onMode;
+  final Widget monthlyView;
   final Widget plannedView;
 
   final BudgetData data;
@@ -50,30 +54,43 @@ class HistoryScreen extends StatelessWidget {
     final dates = {for (final t in filtered) t.date}.toList()
       ..sort((a, b) => b.compareTo(a));
 
-    final mode = Padding(
+    final switcher = Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
       child: SizedBox(
         width: double.infinity,
-        child: SegmentedButton<bool>(
+        child: SegmentedButton<SpendMode>(
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: false, label: Text('Повседневные')),
-            ButtonSegment(value: true, label: Text('Запланированные')),
+          segments: [
+            for (final (m, label) in const [
+              (SpendMode.daily, 'Повседневные'),
+              (SpendMode.monthly, 'Ежемесячные'),
+              (SpendMode.planned, 'Запланированные'),
+            ])
+              ButtonSegment(
+                value: m,
+                // Три подписи не всегда влезают в ширину телефона.
+                label: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+              ),
           ],
-          selected: {planned},
+          selected: {mode},
           onSelectionChanged: (s) => onMode(s.first),
           style: segmentStyle(),
         ),
       ),
     );
-    if (planned) {
-      return Column(children: [mode, Expanded(child: plannedView)]);
+    switch (mode) {
+      case SpendMode.monthly:
+        return Column(children: [switcher, Expanded(child: monthlyView)]);
+      case SpendMode.planned:
+        return Column(children: [switcher, Expanded(child: plannedView)]);
+      case SpendMode.daily:
+        break;
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        mode,
+        switcher,
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
           child: TextField(

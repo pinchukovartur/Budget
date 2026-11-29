@@ -541,6 +541,7 @@ class PassiveDraft {
     required this.paused,
     required this.openDate,
     required this.closeDate,
+    this.fromBudget = false,
   });
 
   final String type;
@@ -557,6 +558,10 @@ class PassiveDraft {
   final bool paused;
   final String? openDate;
   final String? closeDate;
+
+  /// Новый вклад открыт на деньги из бюджета месяца: сумма открытия
+  /// записывается взносом в накопление этого вклада.
+  final bool fromBudget;
 }
 
 enum PassiveAction { save, delete, unconfirm }
@@ -584,10 +589,14 @@ class PassiveSheet extends StatefulWidget {
     required this.todayIso,
     required this.budgetCode,
     this.initialType = PassiveType.deposit,
+    this.offerFromBudget = true,
   });
 
   /// Тип нового источника.
   final PassiveType initialType;
+
+  /// Предлагать «Отложено из бюджета этого месяца» для нового вклада.
+  final bool offerFromBudget;
 
   /// null — новый источник.
   final PassiveRow? row;
@@ -622,6 +631,7 @@ class _PassiveSheetState extends State<PassiveSheet> {
   late List<int> _days = List.of(_s?.days ?? _defaultDays[1]!);
   late bool _capitalize = _s?.capitalize ?? false;
   late bool _expect = _s?.expect ?? true;
+  bool _fromBudget = true;
   late bool _paused = widget.row?.paused ?? false;
   late String? _open = _s?.openDate ?? (_s == null ? widget.todayIso : null);
   late String? _close = _s?.closeDate;
@@ -629,6 +639,15 @@ class _PassiveSheetState extends State<PassiveSheet> {
   String? _error;
 
   bool get _isDeposit => _type == PassiveType.deposit;
+
+  /// Новый вклад, открытый в этом месяце или позже.
+  bool get _offerFromBudget =>
+      widget.offerFromBudget &&
+      _s == null &&
+      _isDeposit &&
+      _open != null &&
+      monthKeyOf(_open!).compareTo(monthKeyOf(widget.todayIso)) >= 0 &&
+      parseDecimal(_capital.text) > 0;
   bool get _isCapital => _isDeposit && _capitalize;
 
   @override
@@ -661,7 +680,7 @@ class _PassiveSheetState extends State<PassiveSheet> {
         currency: _currency,
         fx: _currency == baseCurrency ? 1 : parseDecimal(_fx.text),
         capitalize: _isCapital,
-        openDate: _isCapital ? _open : null,
+        openDate: _isDeposit ? _open : null,
         closeDate: _isDeposit ? _close : null,
       );
 
@@ -707,6 +726,7 @@ class _PassiveSheetState extends State<PassiveSheet> {
           paused: _paused,
           openDate: p.openDate,
           closeDate: p.closeDate,
+          fromBudget: _offerFromBudget && _fromBudget,
         ),
       ),
     );
@@ -1052,6 +1072,41 @@ class _PassiveSheetState extends State<PassiveSheet> {
               ),
             ],
           ] else ...[
+            if (_isDeposit) ...[
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        fieldLabel('Открыт'),
+                        _dateField(_open, 'Дата', (v) => _open = v),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        fieldLabel('Закрытие'),
+                        _dateField(_close, 'бессрочно', (v) => _close = v,
+                            clearable: true),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (_open != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Выплаты — с ${monthsGen[monthNum(addMonths(monthKeyOf(_open!), 1)) - 1]}: '
+                  'в месяц открытия проценты ещё не начислены.',
+                  style: TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+              ],
+            ],
             const SizedBox(height: 14),
             fieldLabel(_isDeposit
                 ? 'Доход в месяц (рассчитан, можно изменить)'
@@ -1100,12 +1155,6 @@ class _PassiveSheetState extends State<PassiveSheet> {
               Text('≈ ${money(p.baseAmount)} $cur в месяц',
                   style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ],
-            if (_isDeposit) ...[
-              const SizedBox(height: 14),
-              fieldLabel('Закрытие вклада (необязательно)'),
-              _dateField(_close, 'Бессрочно', (v) => _close = v,
-                  clearable: true),
-            ],
             const SizedBox(height: 6),
             _switch(
               'Ожидать каждый месяц',
@@ -1115,6 +1164,17 @@ class _PassiveSheetState extends State<PassiveSheet> {
               (v) => setState(() => _expect = v),
             ),
           ],
+          if (_offerFromBudget)
+            _switch(
+              'Отложено из бюджета этого месяца',
+              _fromBudget
+                  ? 'Сумма открытия попадёт в «Накопления» этого месяца как '
+                      'отложенная. Капитал не удвоится.'
+                  : 'Деньги были отложены раньше — в бюджете месяца '
+                      'вклад не учитывается.',
+              _fromBudget,
+              (v) => setState(() => _fromBudget = v),
+            ),
           if (s != null)
             _switch(
               'Приостановить',

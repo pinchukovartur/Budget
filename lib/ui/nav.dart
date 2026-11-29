@@ -6,8 +6,10 @@ import 'widgets.dart';
 /// Разделы приложения. Первые пять — нижняя навигация, остальные открываются
 /// из «Ещё» и возвращаются в него кнопкой «Назад».
 enum AppTab {
-  daily('Повседневные'),
-  monthly('Ежемесячные'),
+  daily('Расходы'),
+
+  /// Свободное место на панели — содержимое ещё не придумано.
+  spare('Скоро'),
   home('Главная'),
   income('Доходы'),
   more('Ещё'),
@@ -111,7 +113,7 @@ class MonthSwitcher extends StatelessWidget {
 /// Основные разделы в порядке страниц и кнопок нижней панели.
 const mainTabs = [
   AppTab.daily,
-  AppTab.monthly,
+  AppTab.spare,
   AppTab.home,
   AppTab.income,
   AppTab.more,
@@ -315,12 +317,16 @@ class _AppTabBarState extends State<AppTabBar> {
               children: [
                 Opacity(
                   opacity: .8 + .2 * weight,
-                  child: Image.asset(
-                    'assets/icons/nav/${id.name}.png',
-                    width: 32 + 10 * weight,
-                    height: 32 + 10 * weight,
-                    filterQuality: FilterQuality.medium,
-                  ),
+                  child: id == AppTab.spare
+                      // Своей картинки у пустой вкладки пока нет.
+                      ? Icon(Icons.dashboard_customize_outlined,
+                          size: 28 + 8 * weight, color: AppColors.muted)
+                      : Image.asset(
+                          'assets/icons/nav/${id.name}.png',
+                          width: 32 + 10 * weight,
+                          height: 32 + 10 * weight,
+                          filterQuality: FilterQuality.medium,
+                        ),
                 ),
                 if (badge > 0)
                   Positioned(

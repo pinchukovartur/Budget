@@ -4,6 +4,7 @@ import 'fmt.dart';
 import 'passive.dart';
 import 'payments.dart';
 import 'planned.dart';
+import 'stash.dart';
 
 /// Строка дохода на Главной: полученный приход или ожидаемый.
 class IncomeLine {
@@ -36,11 +37,10 @@ class HomeSummary {
     required this.overdue,
     required this.prevIncome,
     this.saved = 0,
-    this.savingOpen = 0,
     this.savedYear = 0,
     this.savedTotal = 0,
-    this.savingPlan = 0,
     this.savingGoal = 0,
+    this.reserveTotal = 0,
     this.plannedOpen = 0,
     this.paymentsPlan = 0,
   });
@@ -61,30 +61,27 @@ class HomeSummary {
   /// Отложено в накопления за месяц.
   final int saved;
 
-  /// Ещё не отложенные взносы месяца — резервируются, как платежи.
-  final int savingOpen;
-
   /// Отложено за год месяца (январь — этот месяц).
   final int savedYear;
 
   /// Накоплено всего по этот месяц.
   final int savedTotal;
 
-  /// Плановые взносы в месяц по активным накоплениям.
-  final int savingPlan;
-
   /// Сумма целей накоплений (0 — целей нет).
   final int savingGoal;
+
+  /// Отложено в кубышки — подушка безопасности.
+  final int reserveTotal;
 
   /// Не купленные запланированные траты месяца — резервируются.
   final int plannedOpen;
 
-  /// План ежемесячных платежей (без накоплений) — для расчёта подушки.
+  /// План ежемесячных платежей — для расчёта подушки.
   final int paymentsPlan;
 
-  /// Всё, что зарезервировано из полученных денег: платежи, взносы
-  /// в накопления и запланированные траты.
-  int get reserved => unpaid + savingOpen + plannedOpen;
+  /// Всё, что зарезервировано из полученных денег: неоплаченные платежи
+  /// и запланированные траты.
+  int get reserved => unpaid + plannedOpen;
 
   int get free => received - spent - saved - reserved;
 
@@ -151,7 +148,7 @@ HomeSummary homeSummary(BudgetData data, String monthKey, String todayIso) {
   final rest = byCat.skip(homeSliceCount).fold(0, (s, e) => s + e.value);
   if (rest > 0) slices.add(CatSlice('Остальное', otherSliceColor, rest));
 
-  final savings = savingRows(data, monthKey, todayIso);
+  final stashes = stashRows(data, monthKey);
   final year = monthKey.substring(0, 4);
   var savedYear = 0, savedTotal = 0;
   for (final t in data.txs) {
@@ -162,14 +159,10 @@ HomeSummary homeSummary(BudgetData data, String monthKey, String todayIso) {
 
   return HomeSummary(
     saved: sumSaved(txs),
-    savingOpen: savings
-        .where((r) => r.tx == null && !r.paused)
-        .fold(0, (s, r) => s + r.amount),
     savedYear: savedYear,
     savedTotal: savedTotal,
-    savingPlan:
-        savings.where((r) => !r.paused).fold(0, (s, r) => s + r.payment.amount),
-    savingGoal: savings.fold(0, (s, r) => s + r.payment.goal),
+    savingGoal: stashes.fold(0, (s, r) => s + r.stash.goal),
+    reserveTotal: reserveTotal(data, monthKey),
     plannedOpen: plannedTotals(plannedRows(data, monthKey, todayIso)).open,
     paymentsPlan: monthlyTotals(payments).plan,
     received:
