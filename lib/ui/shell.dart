@@ -12,6 +12,7 @@ import '../data/stash.dart';
 import '../services/backup.dart';
 import '../services/backup_io.dart';
 import '../services/budget_math.dart';
+import '../services/calendar.dart';
 import '../services/fmt.dart';
 import '../services/home.dart';
 import '../services/home_widget.dart';
@@ -24,6 +25,7 @@ import '../services/tips.dart';
 import '../services/widget_summary.dart';
 import 'analytics_screen.dart';
 import 'app_colors.dart';
+import 'calendar_screen.dart';
 import 'language_sheet.dart';
 import 'history_screen.dart';
 import 'income_screen.dart';
@@ -849,10 +851,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   // ---------- Запланированные ----------
 
-  Future<void> _openPlannedSheet({PlannedExpense? existing}) async {
+  Future<void> _openPlannedSheet(
+      {PlannedExpense? existing, String? date}) async {
     final draft = await showAppSheet<PlannedDraft>(
       context,
-      PlannedSheet(existing: existing, cats: _data!.cats, date: _quickDate),
+      PlannedSheet(
+          existing: existing, cats: _data!.cats, date: date ?? _quickDate),
     );
     if (draft == null) return;
     if (existing != null) {
@@ -1185,8 +1189,14 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                 onAddStash: () => _openStashSheet(),
               ),
             ),
-          // Освободившееся место: пока пусто.
-          AppTab.spare => const SizedBox.expand(),
+          AppTab.calendar => CalendarScreen(
+              month: calendarMonth(data, _mk, today),
+              onOpenTx: (t) => _openTxSheet(existing: t),
+              onPay: _openPay,
+              onOpenPlanned: _openPlanned,
+              onAddExpense: (date) => _openTxSheet(date: date),
+              onPlan: (date) => _openPlannedSheet(date: date),
+            ),
           AppTab.more => MoreScreen(
               onTab: _openTab,
               subtitles: {
@@ -1258,7 +1268,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         };
 
     bool hasMonth(AppTab t) =>
-        !t.isSub && t != AppTab.more && t != AppTab.spare || t == AppTab.stats;
+        !t.isSub && t != AppTab.more || t == AppTab.stats;
 
     /// Страница раздела: шапка листается вместе с содержимым.
     Widget pageOf(AppTab main) {

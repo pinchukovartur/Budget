@@ -9,8 +9,8 @@ import 'widgets.dart';
 enum AppTab {
   daily,
 
-  /// Свободное место на панели — содержимое ещё не придумано.
-  spare,
+  /// Календарь месяца: траты по дням, платежи, доходы, план.
+  calendar,
   home,
   income,
   more,
@@ -20,7 +20,7 @@ enum AppTab {
 
   String get title => switch (this) {
         daily => tr('Расходы'),
-        spare => tr('Скоро'),
+        calendar => tr('Календарь'),
         home => tr('Главная'),
         income => tr('Доходы'),
         more => tr('Ещё'),
@@ -121,7 +121,7 @@ class MonthSwitcher extends StatelessWidget {
 /// Основные разделы в порядке страниц и кнопок нижней панели.
 const mainTabs = [
   AppTab.daily,
-  AppTab.spare,
+  AppTab.calendar,
   AppTab.home,
   AppTab.income,
   AppTab.more,
@@ -325,10 +325,10 @@ class _AppTabBarState extends State<AppTabBar> {
               children: [
                 Opacity(
                   opacity: .8 + .2 * weight,
-                  child: id == AppTab.spare
-                      // Своей картинки у пустой вкладки пока нет.
-                      ? Icon(Icons.dashboard_customize_outlined,
-                          size: 28 + 8 * weight, color: AppColors.muted)
+                  child: id == AppTab.calendar
+                      // Картинки в стиле остальных иконок пока нет.
+                      ? Icon(Icons.calendar_month_rounded,
+                          size: 30 + 9 * weight, color: AppColors.accent)
                       : Image.asset(
                           'assets/icons/nav/${id.name}.png',
                           width: 32 + 10 * weight,
