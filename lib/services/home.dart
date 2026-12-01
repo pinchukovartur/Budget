@@ -26,8 +26,11 @@ class CatSlice {
   final int amount;
 }
 
-/// Сводка Главной. В лимит идут только полученные деньги: ожидаемые доходы
-/// показываются отдельно, а неоплаченные платежи месяца резервируются.
+/// Сводка Главной. Две картины месяца:
+/// * по плану ([free], [dailyLimit]) — полученное плюс ожидаемый доход
+///   минус потраченное, отложенное и всё, что ещё предстоит оплатить;
+/// * по факту ([cash]) — только движение денег: полученное минус
+///   потраченное и отложенное, без ожиданий и резервов.
 class HomeSummary {
   HomeSummary({
     required this.received,
@@ -45,6 +48,7 @@ class HomeSummary {
     this.reserveTotal = 0,
     this.plannedOpen = 0,
     this.paymentsPlan = 0,
+    this.countExpected = true,
   });
 
   final int received;
@@ -81,11 +85,24 @@ class HomeSummary {
   /// План ежемесячных платежей — для расчёта подушки.
   final int paymentsPlan;
 
+  /// Входит ли ожидаемый доход в план: в прошедшем месяце неполученное
+  /// уже не придёт.
+  final bool countExpected;
+
   /// Всё, что зарезервировано из полученных денег: неоплаченные платежи
   /// и запланированные траты.
   int get reserved => unpaid + plannedOpen;
 
-  int get free => received - spent - saved - reserved;
+  /// По факту: деньги на руках — полученное минус потраченное и отложенное.
+  int get cash => received - spent - saved;
+
+  /// Ожидаемый доход, учтённый в плане месяца.
+  int get expectedInPlan => countExpected ? expected : 0;
+
+  /// По плану: деньги на руках плюс ожидаемый доход минус неоплаченные
+  /// платежи и запланированные траты. Меньше нуля — месяц не сходится
+  /// даже с ожидаемым доходом.
+  int get free => cash + expectedInPlan - reserved;
 
   /// Доля отложенного от полученного дохода, %; null — дохода нет.
   int? get savingRate =>
@@ -161,6 +178,7 @@ HomeSummary homeSummary(BudgetData data, String monthKey, String todayIso) {
   }
 
   return HomeSummary(
+    countExpected: monthKey.compareTo(monthKeyOf(todayIso)) >= 0,
     saved: sumSaved(txs),
     savedYear: savedYear,
     savedTotal: savedTotal,

@@ -3,8 +3,10 @@ import 'package:pinch_l10n/pinch_l10n.dart';
 
 import '../data/budget_data.dart';
 import '../services/budget_math.dart';
+import '../services/capital.dart';
 import '../services/fmt.dart';
 import 'app_colors.dart';
+import 'savings_ui.dart';
 import 'widgets.dart';
 
 /// «Аналитика»: расход по месяцам, инсайт и раскладка по категориям
@@ -18,6 +20,8 @@ class AnalyticsScreen extends StatelessWidget {
     required this.stats,
     required this.insight,
     required this.onOpenCat,
+    required this.cushion,
+    required this.onOpenSavings,
   });
 
   final BudgetData data;
@@ -26,6 +30,10 @@ class AnalyticsScreen extends StatelessWidget {
   final MonthStats stats;
   final ({String title, String body})? insight;
   final void Function(String name) onOpenCat;
+
+  /// Подушка от текущего капитала.
+  final Cushion cushion;
+  final VoidCallback onOpenSavings;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +61,12 @@ class AnalyticsScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
       children: [
+        CushionCard(
+          cushion: cushion,
+          deferArticle: data.articleById(data.deferArticleId)?.name,
+          onOpenSettings: onOpenSavings,
+        ),
+        const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
           decoration: cardDecoration(radius: 22),

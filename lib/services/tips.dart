@@ -1,6 +1,8 @@
 import 'package:pinch_l10n/pinch_l10n.dart';
 
 import '../data/budget_data.dart';
+import '../data/passive.dart' show baseCurrency;
+import 'capital.dart';
 import 'fmt.dart';
 import 'home.dart';
 import 'passive.dart';
@@ -134,6 +136,26 @@ List<Tip> _contextTips(
             'не трогайте без настоящей необходимости.'),
       ));
     }
+  }
+
+  // Все сбережения в одной валюте — риск резкого изменения курса.
+  // Советуем, только когда запас уже заметный: хотя бы месяц расходов.
+  final cushion = cushionOf(data, todayIso);
+  final held = {
+    for (final l in capitalLines(data, todayIso))
+      if (l.base > 0) l.currency == baseCurrency ? data.currency : l.currency,
+  };
+  if (held.length == 1 &&
+      cushion.monthly > 0 &&
+      cushion.capital >= cushion.monthly) {
+    tips.add(Tip(
+      'one-currency',
+      TipKind.cushion,
+      tr('Все сбережения в {currency}', {'currency': held.first}),
+      tr('Если курс резко изменится, весь запас подешевеет разом. '
+          'Часть сбережений стоит держать в другой валюте — например, в той, '
+          'в которой у вас доход или крупные траты.'),
+    ));
   }
 
   // Крупные траты лучше запланировать заранее.

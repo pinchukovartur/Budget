@@ -325,16 +325,12 @@ class _AppTabBarState extends State<AppTabBar> {
               children: [
                 Opacity(
                   opacity: .8 + .2 * weight,
-                  child: id == AppTab.calendar
-                      // Картинки в стиле остальных иконок пока нет.
-                      ? Icon(Icons.calendar_month_rounded,
-                          size: 30 + 9 * weight, color: AppColors.accent)
-                      : Image.asset(
-                          'assets/icons/nav/${id.name}.png',
-                          width: 32 + 10 * weight,
-                          height: 32 + 10 * weight,
-                          filterQuality: FilterQuality.medium,
-                        ),
+                  child: Image.asset(
+                    'assets/icons/nav/${id.name}.png',
+                    width: 32 + 10 * weight,
+                    height: 32 + 10 * weight,
+                    filterQuality: FilterQuality.medium,
+                  ),
                 ),
                 if (badge > 0)
                   Positioned(

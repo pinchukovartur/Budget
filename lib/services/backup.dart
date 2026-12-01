@@ -6,6 +6,7 @@ import '../data/budget_data.dart';
 import '../data/budget_tx.dart';
 import '../data/passive.dart';
 import 'budget_math.dart';
+import 'capital.dart';
 import 'fmt.dart';
 import 'passive.dart';
 import 'payments.dart';
@@ -179,6 +180,46 @@ String budgetText(BudgetData data, DateTime now) {
           : '';
       b.writeln('• ${st.title} (${inSentence(st.kind.label)}) — '
           '$total$thisMonth');
+    }
+  }
+
+  final capital = capitalLines(data, today);
+  if (capital.isNotEmpty) {
+    section(tr('Капитал и подушка'));
+    for (final l in capital) {
+      final where = l.bank.isNotEmpty ? ' (${l.bank})' : '';
+      final value = l.noRate
+          ? tr('нет курса')
+          : l.foreign
+              ? '${decimalText((l.amount * 100).round() / 100)} ${l.currency} '
+                  '(≈ ${m(l.base)})'
+              : m(l.base);
+      b.writeln('• ${l.title}$where — $value');
+    }
+    final c = cushionOf(data, today);
+    b.writeln(tr('Итого: {amount}', {'amount': m(c.capital)}));
+    if (c.months != null) {
+      b.writeln(tr('Нужно в месяц {amount} — хватит на {n} мес.', {
+        'amount': m(c.monthly),
+        'n': ((c.months! * 10).floor() / 10)
+            .toStringAsFixed(1)
+            .replaceAll('.', ','),
+      }));
+    }
+    if (c.monthsDeferred != null) {
+      b.writeln(tr('С отсрочкой «{article}»: {amount} в месяц — {n} мес.', {
+        'article': data.articleById(data.deferArticleId)?.name ?? '',
+        'amount': m(c.monthlyDeferred),
+        'n': ((c.monthsDeferred! * 10).floor() / 10)
+            .toStringAsFixed(1)
+            .replaceAll('.', ','),
+      }));
+    }
+    final known = [
+      for (final e in data.rates.entries) '${e.key} ${decimalText(e.value)}',
+    ];
+    if (known.isNotEmpty) {
+      b.writeln(tr('Курсы: {rates}', {'rates': known.join(', ')}));
     }
   }
 

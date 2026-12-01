@@ -8,11 +8,13 @@ import '../data/category.dart';
 import '../data/passive.dart';
 import '../data/payment.dart';
 import '../data/planned.dart';
+import '../data/saving.dart';
 import '../data/stash.dart';
 import '../services/backup.dart';
 import '../services/backup_io.dart';
 import '../services/budget_math.dart';
 import '../services/calendar.dart';
+import '../services/capital.dart';
 import '../services/fmt.dart';
 import '../services/home.dart';
 import '../services/home_widget.dart';
@@ -26,6 +28,7 @@ import '../services/widget_summary.dart';
 import 'analytics_screen.dart';
 import 'app_colors.dart';
 import 'calendar_screen.dart';
+import 'savings_ui.dart';
 import 'language_sheet.dart';
 import 'history_screen.dart';
 import 'income_screen.dart';
@@ -413,6 +416,75 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     await _persist();
     setState(() {});
     _toast(tr('Валюта: {currency}', {'currency': picked.title}));
+  }
+
+  // ---------- Сбережения ----------
+
+  Future<void> _openSavingSheet(Saving? existing) async {
+    final data = _data!;
+    final result = await showAppSheet<SavingSheetResult>(
+      context,
+      SavingSheet(
+        existing: existing,
+        budgetCode: data.currency,
+        rates: (c) => rateOf(data, c),
+        newId: _newId(),
+      ),
+    );
+    if (result == null) return;
+    if (result.delete) {
+      data.savings.removeWhere((s) => s.id == existing!.id);
+      await _persist();
+      setState(() {});
+      _toast(tr('«{title}» удалено', {'title': existing!.title}));
+      return;
+    }
+    final saving = result.saving!;
+    if (result.rate != null) data.rates[saving.currency] = result.rate!;
+    final i = data.savings.indexWhere((s) => s.id == saving.id);
+    if (i >= 0) {
+      data.savings[i] = saving;
+    } else {
+      data.savings.add(saving);
+    }
+    await _persist();
+    setState(() {});
+    _toast(i >= 0
+        ? tr('Сбережение сохранено')
+        : tr('Сбережение «{title}» добавлено', {'title': saving.title}));
+  }
+
+  Future<void> _openRatesSheet() async {
+    final data = _data!;
+    final rates = await showAppSheet<Map<String, double>>(
+      context,
+      RatesSheet(budgetCode: data.currency, rates: (c) => rateOf(data, c)),
+    );
+    if (rates == null) return;
+    data.rates
+      ..clear()
+      ..addAll(rates);
+    await _persist();
+    setState(() {});
+    _toast(tr('Курсы сохранены'));
+  }
+
+  Future<void> _openDeferSheet() async {
+    final data = _data!;
+    final id = await showAppSheet<String>(
+      context,
+      DeferSheet(
+        articles: [
+          for (final a in data.articles)
+            if (!a.archived) a
+        ],
+        selected: data.deferArticleId,
+      ),
+    );
+    if (id == null) return;
+    data.deferArticleId = id;
+    await _persist();
+    setState(() {});
   }
 
   Future<void> _openLanguageSheet() async {
@@ -1200,7 +1272,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           AppTab.more => MoreScreen(
               onTab: _openTab,
               subtitles: {
-                AppTab.accounts: tr('наличные, накопительные счета'),
+                AppTab.accounts: tr('капитал, курсы валют, подушка'),
                 AppTab.stats: tr('сравнение месяцев, категории'),
                 AppTab.settings: tr('категории, лимиты, плановый доход'),
               },
@@ -1224,10 +1296,26 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                   if (p.isSalary) p.id,
               },
             ),
-          AppTab.accounts => PlaceholderScreen(
-              icon: Icons.savings_outlined,
-              title: tr('Счета и накопления'),
-              text: tr('Наличные и накопительные счета. Раздел в разработке.'),
+          AppTab.accounts => ListView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+              children: [
+                CushionCard(
+                  cushion: cushionOf(data, today),
+                  deferArticle: data.articleById(data.deferArticleId)?.name,
+                ),
+                const SizedBox(height: 20),
+                SavingsSection(
+                  lines: capitalLines(data, today),
+                  rates: data.rates,
+                  budgetCode: data.currency,
+                  deferArticle: data.articleById(data.deferArticleId),
+                  onOpenSaving: (id) => _openSavingSheet(
+                      data.savings.where((s) => s.id == id).firstOrNull),
+                  onAddSaving: () => _openSavingSheet(null),
+                  onOpenRates: _openRatesSheet,
+                  onOpenDefer: _openDeferSheet,
+                ),
+              ],
             ),
           AppTab.stats => AnalyticsScreen(
               data: data,
@@ -1242,6 +1330,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                   ? biggestMover(data, _mk, _prevMk)
                   : null,
               onOpenCat: _openCatByName,
+              cushion: cushionOf(data, today),
+              onOpenSavings: () => _openTab(AppTab.accounts),
             ),
           AppTab.settings => SettingsScreen(
               data: data,

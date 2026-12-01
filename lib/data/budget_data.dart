@@ -6,6 +6,7 @@ import 'category.dart';
 import 'passive.dart';
 import 'payment.dart';
 import 'planned.dart';
+import 'saving.dart';
 import 'stash.dart';
 
 /// Всё состояние приложения одним документом (budget.json).
@@ -18,6 +19,9 @@ class BudgetData {
     List<PassiveSource>? passive,
     List<PlannedExpense>? planned,
     List<Stash>? stashes,
+    List<Saving>? savings,
+    Map<String, double>? rates,
+    this.deferArticleId = '',
     this.plan = 0,
     this.reminder = false,
     this.currency = 'RUB',
@@ -30,7 +34,9 @@ class BudgetData {
         payments = payments ?? [],
         passive = passive ?? [],
         planned = planned ?? [],
-        stashes = stashes ?? [];
+        stashes = stashes ?? [],
+        savings = savings ?? [],
+        rates = rates ?? {};
 
   final List<Category> cats;
   final List<BudgetTx> txs;
@@ -39,6 +45,17 @@ class BudgetData {
   final List<PassiveSource> passive;
   final List<PlannedExpense> planned;
   final List<Stash> stashes;
+
+  /// Сбережения вне месячного бюджета: наличные, валюта, старые вклады.
+  final List<Saving> savings;
+
+  /// Курсы валют: сколько единиц валюты бюджета за 1 единицу кода
+  /// (USD, EUR…). По ним пересчитываются сбережения и вклады в подушке.
+  final Map<String, double> rates;
+
+  /// Статья платежей, по которой можно взять отсрочку (обычно ипотека):
+  /// подушка считается ещё и без её платежей. Пусто — не учитывать.
+  String deferArticleId;
 
   /// Плановый доход в месяц — используется, пока приход за текущий месяц
   /// не записан.
@@ -101,6 +118,16 @@ class BudgetData {
           for (final s in (json['stashes'] as List? ?? []))
             if (s is Map<String, dynamic>) Stash.fromJson(s),
         ],
+        savings: [
+          for (final s in (json['savings'] as List? ?? []))
+            if (s is Map<String, dynamic>) Saving.fromJson(s),
+        ],
+        rates: {
+          for (final e in (json['rates'] as Map? ?? {}).entries)
+            if (e.key is String && e.value is num)
+              e.key as String: (e.value as num).toDouble(),
+        },
+        deferArticleId: json['deferArticle'] as String? ?? '',
         plan: (json['plan'] as num?)?.toInt() ?? 0,
         reminder: json['reminder'] as bool? ?? false,
         currency: json['currency'] as String? ?? 'RUB',
@@ -119,6 +146,10 @@ class BudgetData {
         'passive': [for (final p in passive) p.toJson()],
         'planned': [for (final p in planned) p.toJson()],
         'stashes': [for (final s in stashes) s.toJson()],
+        if (savings.isNotEmpty)
+          'savings': [for (final s in savings) s.toJson()],
+        if (rates.isNotEmpty) 'rates': rates,
+        if (deferArticleId.isNotEmpty) 'deferArticle': deferArticleId,
         'plan': plan,
         'reminder': reminder,
         'currency': currency,

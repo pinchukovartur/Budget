@@ -60,25 +60,46 @@ void main() {
         ],
       );
 
-  test('лимит в день: полученное минус потраченное и неоплаченное', () {
+  test('лимит в день по плану: полученное и ожидаемое минус неоплаченное', () {
     final s = homeSummary(data(), '2026-11', today);
     expect(s.received, 10000);
     expect(s.spent, 3600);
     expect(s.unpaid, 2400);
-    expect(s.free, 4000);
+    expect(s.expectedInPlan, 500);
+    expect(s.free, 10000 + 500 - 3600 - 2400);
     expect(s.daysLeft, 10);
-    expect(s.dailyLimit, 400);
+    expect(s.dailyLimit, 450);
     expect(s.prevIncome, 9000);
   });
 
-  test('ожидаемые доходы не входят в лимит; плановый — пока нет прихода', () {
+  test('по факту: полученное минус потраченное, без ожиданий и резервов', () {
     final s = homeSummary(data(), '2026-11', today);
-    expect(s.expected, 500, reason: 'вклад ожидается, план не нужен');
+    expect(s.cash, 10000 - 3600);
+  });
+
+  test('начало месяца без прихода: ожидаемый доход закрывает платежи', () {
     final empty = data()..txs.removeWhere((t) => t.isIncome);
     final e = homeSummary(empty, '2026-11', today);
-    expect(e.expected, 50500);
-    expect(e.free, lessThan(0));
-    expect(e.dailyLimit, 0);
+    expect(e.expected, 50500, reason: 'вклад и плановый доход');
+    expect(e.cash, -3600);
+    expect(e.free, 50500 - 3600 - 2400);
+    expect(e.dailyLimit, (50500 - 3600 - 2400) ~/ 10);
+  });
+
+  test('дефицит по плану — только если не хватает и ожидаемого', () {
+    final d = data()
+      ..plan = 0
+      ..txs.removeWhere((t) => t.isIncome);
+    final s = homeSummary(d, '2026-11', today);
+    expect(s.free, 500 - 3600 - 2400);
+    expect(s.dailyLimit, 0);
+  });
+
+  test('в прошедшем месяце неполученное в план не входит', () {
+    final s = homeSummary(data(), '2026-11', '2026-12-03');
+    expect(s.expected, greaterThan(0));
+    expect(s.expectedInPlan, 0);
+    expect(s.free, s.cash - s.reserved);
   });
 
   test('диаграмма: 6 категорий + «Остальное»', () {

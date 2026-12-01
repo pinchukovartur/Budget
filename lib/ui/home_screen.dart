@@ -89,47 +89,87 @@ class HomeScreen extends StatelessWidget {
       label = tr('Свободно в месяце');
       value = s.free;
     }
+    final soft = AppColors.onAccent.withValues(alpha: .85);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: deficit ? AppColors.red : AppColors.banner,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label,
-                    style: TextStyle(
-                        fontSize: 13,
-                        color: AppColors.onAccent.withValues(alpha: .85))),
-                const SizedBox(height: 2),
-                Text('${money(value)} $cur',
-                    style: const TextStyle(
-                        fontFamily: displayFont,
-                        fontSize: 30,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -.6,
-                        color: AppColors.onAccent)),
-              ],
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: TextStyle(fontSize: 13, color: soft)),
+                    const SizedBox(height: 2),
+                    Text('${money(value)} $cur',
+                        style: const TextStyle(
+                            fontFamily: displayFont,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -.6,
+                            color: AppColors.onAccent)),
+                  ],
+                ),
+              ),
+              Text(
+                [
+                  tr('по плану {amount}', {'amount': money(s.free)}),
+                  if (current) tr('{n} дн. до конца', {'n': s.daysLeft}),
+                  if (s.expectedInPlan > 0)
+                    tr('ожидается {amount}',
+                        {'amount': money(s.expectedInPlan)}),
+                  if (s.unpaid > 0)
+                    tr('к оплате {amount}', {'amount': money(s.unpaid)}),
+                  if (s.plannedOpen > 0)
+                    tr('в планах {amount}', {'amount': money(s.plannedOpen)}),
+                ].join('\n'),
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                    fontSize: 12,
+                    height: 1.4,
+                    color: AppColors.onAccent.withValues(alpha: .9)),
+              ),
+            ],
           ),
-          Text(
-            [
-              tr('свободно {amount}', {'amount': money(s.free)}),
-              if (current) tr('{n} дн. до конца', {'n': s.daysLeft}),
-              if (s.unpaid > 0)
-                tr('к оплате {amount}', {'amount': money(s.unpaid)}),
-              if (s.plannedOpen > 0)
-                tr('в планах {amount}', {'amount': money(s.plannedOpen)}),
-            ].join('\n'),
-            textAlign: TextAlign.right,
-            style: TextStyle(
-                fontSize: 12,
-                height: 1.4,
-                color: AppColors.onAccent.withValues(alpha: .9)),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Divider(
+                height: 1,
+                thickness: 1,
+                color: AppColors.onAccent.withValues(alpha: .2)),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(tr('По факту на руках'),
+                        style: TextStyle(fontSize: 13, color: soft)),
+                    const SizedBox(height: 2),
+                    Text(
+                        tr('получено {received} · потрачено {spent}', {
+                          'received': money(s.received),
+                          'spent': money(s.spent + s.saved),
+                        }),
+                        style: TextStyle(fontSize: 12, color: soft)),
+                  ],
+                ),
+              ),
+              Text('${s.cash < 0 ? '−' : ''}${money(s.cash.abs())} $cur',
+                  style: const TextStyle(
+                      fontFamily: displayFont,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.onAccent)),
+            ],
           ),
         ],
       ),
