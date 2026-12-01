@@ -10,7 +10,7 @@
 
 Данные хранятся локально, одним JSON-файлом `<documents>/BudgetApp/budget.json`; приложение ничего не собирает и не ходит в сеть.
 
-Политика конфиденциальности: [PRIVACY.md](PRIVACY.md), опубликованная версия — https://pinchukovartur.github.io/Budget/privacy-policy.html (GitHub Pages из папки `docs/`).
+Политика конфиденциальности: [PRIVACY.md](PRIVACY.md), опубликованная версия — https://pinchukovartur.github.io/privacy/budget/ (GitHub Pages из папки `docs/`).
 
 ## Сборка
 

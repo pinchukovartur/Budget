@@ -2,7 +2,7 @@
 
 _Last updated: 29 November 2026 · Applies to the Android app `com.pinchukov.budget`_
 
-Published page: https://pinchukovartur.github.io/Budget/privacy-policy.html
+Published page: https://pinchukovartur.github.io/privacy/budget/
 
 ---
 

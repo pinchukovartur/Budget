@@ -3,7 +3,7 @@
 Пакет: `com.pinchukov.budget`.
 
 Политика конфиденциальности (ссылка для Google Play):
-https://pinchukovartur.github.io/Budget/privacy-policy.html
+https://pinchukovartur.github.io/privacy/budget/
  Картинки собирает `python3 store/make_store.py`.
 
 Скриншоты: подписи — в `SHOTS` в `make_store.py`. Кадры снимаются с
